@@ -403,10 +403,10 @@
       <h3 style="margin-top:0;font-size:.78em;">Dimensiones</h3>
       <table style="font-size:.64em;width:100%;">
         <tr><th>Tamaño</th><th>T (v1 / v2)</th><th>Formas</th><th>|Ω|</th><th></th></tr>
-        <tr><td>Small</td><td>6 / 12</td><td>6</td><td>10 / 20</td><td></td></tr>
+        <tr><td>Small</td><td>12 / 12</td><td>6</td><td>20 / 20</td><td></td></tr>
         <tr><td>Medium</td><td>12 / 18</td><td>6</td><td>50 / 50</td><td></td></tr>
-        <tr><td>Large</td><td>30 / 24</td><td>8</td><td>100 / 100</td><td></td></tr>
-        <tr><td colspan="5" style="font-size:.9em;color:#555;">≈1,100–58,000 variables (medido en CBC); v2 añade parvada mixta y setup 50M</td></tr>
+        <tr><td>Large</td><td>24 / 24</td><td>8</td><td>100 / 100</td><td></td></tr>
+        <tr><td colspan="5" style="font-size:.9em;color:#555;">4,416–57,840 variables (medido en CBC); v2 añade parvada mixta y setup 50M</td></tr>
       </table>
     </div>
   </div>
@@ -814,8 +814,8 @@
       <h3 style="margin-top:0;font-size:.78em;">Limitaciones Metodológicas</h3>
       <ol style="font-size:.62em; line-height:1.45;">
         <li style="margin-bottom:6px;"><strong>Datos sintéticos:</strong> Instancias calibradas con FENAVI/DANE, pero no son datos operativos reales de planta. La correlación temporal sin desfase es baja (|ρ| ≈ 0.19); con lags mejora a |ρ<sub>lag</sub>| ≈ 0.65.</li>
-        <li style="margin-bottom:6px;"><strong>Baseline fuerte:</strong> Producir a Q<sup>max</sup> resulta ser casi óptimo cuando demanda &gt; capacidad, reduciendo el margen de mejora de MH.</li>
-        <li style="margin-bottom:6px;"><strong>Proporciones fijas:</strong> Se asume α<sub>p</sub> constante; no se modela variabilidad inter-lote en rendimiento de carcasa.</li>
+        <li style="margin-bottom:6px;"><strong>Dependencia del régimen económico:</strong> En el régimen saturado (v1: demanda &gt; capacidad, setup marginal) producir a Q<sup>max</sup> es casi óptimo; las mejoras de ~20% requieren operar en el régimen con setup relevante y holgura (v2).</li>
+        <li style="margin-bottom:6px;"><strong>Proporciones fijas:</strong> Se asume α<sub>p</sub> constante por perfil; no se modela variabilidad genética aleatoria intra-perfil.</li>
       </ol>
     </div>
     <div class="card">
@@ -839,19 +839,19 @@
   <h2>22. El valor de la optimización depende del régimen</h2>
   <aside class="notes">Cierro el arco argumental recorriendo los cinco objetivos cumplidos, uno a uno como fragmentos, y remato con el hallazgo principal. El mensaje que quiero que el jurado se lleve: el valor de la optimización depende del régimen económico, y calibrar para él importa más que elegir el algoritmo. Hago una pausa deliberada antes de revelar el callout final. (~120 s)</aside>
   <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE1 (Formular):</strong> Modelo MILP multi-periodo validado con CBC (óptimo certificado en todos los tamaños; ≈1,100–58,000 variables).</p>
+    <p style="font-size:.68em;margin:0;"><strong>OE1 (Formular):</strong> Modelo MILP multi-periodo validado con CBC (óptimo certificado en las 39 instancias; 4,416–57,840 variables).</p>
   </div>
   <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE2 (Implementar):</strong> GA, SA, DE, GA-SA con reparación de factibilidad y convergencia.</p>
+    <p style="font-size:.68em;margin:0;"><strong>OE2 (Implementar):</strong> GA, SA, DE, GA-SA con reparación de factibilidad y decodificador FIFO vectorizado.</p>
   </div>
   <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE3 (Calibrar):</strong> 30 trials Optuna por algoritmo, evaluados en 5 instancias de calibración.</p>
+    <p style="font-size:.68em;margin:0;"><strong>OE3 (Calibrar):</strong> 30 trials Optuna/TPE por algoritmo en v1 y re-calibración simétrica de 40 trials por algoritmo para el régimen v2.</p>
   </div>
   <div class="card fragment" style="margin-bottom:6px;">
     <p style="font-size:.68em;margin:0;"><strong>OE4 (Comparar):</strong> dos campañas (1,098 + 780 ejecuciones, la segunda con las 4 MH re-calibradas y presupuesto igualado). En la confirmatoria las 4 convergen a 4.6–5.9% de gap (Nemenyi: DE 1.77 con leve ventaja; GA/SA/GA-SA empatados).</p>
   </div>
   <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE5 (Validar):</strong> Sensibilidad estable (precios ±12.67%, demanda ±0.35% en gap) y validación externa FENAVI útil: correlación mensual baja sin desfase, pero mejora al considerar lags temporales.</p>
+    <p style="font-size:.68em;margin:0;"><strong>OE5 (Validar):</strong> Sensibilidad replicada en v1 y multi-instancia en v2 (precios dominan con ±12.7% / ±47%, variabilidad de demanda ≤0.35% / ≤2.5%; 100% factibilidad) y validación externa FENAVI con lags.</p>
   </div>
   <div class="callout fragment" style="margin-top:6px;">
     <p style="font-size:.72em;margin:0;"><strong>Hallazgo principal:</strong> el valor de la optimización depende del régimen económico. Con setup marginal y demanda &gt; capacidad, producir a Q<sup>max</sup> es casi óptimo; en el régimen operativo (setup costoso, holgura, volatilidad), las metaheurísticas mejoran el beneficio ~20% y reducen inventario 28–31% (p&lt;10⁻⁴); re-calibradas, las cuatro convergen a ~5% de gap — calibrar para el régimen importa más que elegir el algoritmo — y alcanzan el 99% del óptimo antes de que CBC certifique.</p>

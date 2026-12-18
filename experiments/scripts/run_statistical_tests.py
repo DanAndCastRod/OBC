@@ -1,4 +1,4 @@
-﻿"""
+"""
 Analisis estadistico para validacion de hipotesis (Sprint 4.3).
 
 Hipotesis:
@@ -755,17 +755,24 @@ def compute_stratified_ranking(df: pd.DataFrame) -> dict[str, dict]:
     for size in [s for s in size_order if s in set(work["size"])]:
         sub = work[work["size"] == size].drop(columns="size")
         r = compute_ranking(sub)
+        n_inst = int(sub["instance"].nunique())
+        note = (
+            f"Friedman bloqueado por instancia dentro del estrato; con {n_inst} "
+            "instancias por tamano la potencia es limitada — el analisis "
+            "confirmatorio principal sigue siendo el bloqueado global."
+            if n_inst < 6
+            else (
+                f"Friedman bloqueado por instancia dentro del estrato ({n_inst} "
+                "instancias); el analisis confirmatorio global agrega los estratos."
+            )
+        )
         stratified[size] = {
             "algorithms": r.ranking,
             "friedman_chi2": r.friedman_chi2,
             "friedman_p": r.friedman_p,
             "wilcoxon_holm": r.wilcoxon_holm,
-            "n_instances": int(sub["instance"].nunique()),
-            "note": (
-                "Friedman bloqueado por instancia dentro del estrato; con 3 "
-                "instancias por tamano la potencia es limitada — el analisis "
-                "confirmatorio principal sigue siendo el bloqueado global."
-            ),
+            "n_instances": n_inst,
+            "note": note,
         }
     return stratified
 
@@ -1165,6 +1172,7 @@ def save_results(
 def run_statistical_tests(
     csv_path: str = "experiments/results/comparison.csv",
     output_dir: str = "experiments/results",
+    cd_figure: str | None = "tesis/figuras/nemenyi_cd.png",
 ) -> None:
     """Ejecutar todos los tests estadisticos."""
     csv_file = Path(csv_path)
@@ -1222,10 +1230,11 @@ def run_statistical_tests(
     save_results(Path(output_dir), h1, h2, h3, ranking, stratified, nemenyi, power)
 
     # Figura: diagrama de diferencia critica
-    try:
-        plot_cd_diagram(nemenyi, Path("tesis/figuras/nemenyi_cd.png"))
-    except Exception as exc:  # pragma: no cover
-        print(f"AVISO: no se pudo generar el diagrama CD: {exc}")
+    if cd_figure:
+        try:
+            plot_cd_diagram(nemenyi, Path(cd_figure))
+        except Exception as exc:  # pragma: no cover
+            print(f"AVISO: no se pudo generar el diagrama CD: {exc}")
 
     # Tabla resumen final
     print("\n" + "=" * 80)
@@ -1258,9 +1267,19 @@ def main() -> None:
         default="experiments/results",
         help="Directorio para guardar resultados",
     )
+    parser.add_argument(
+        "--cd-figure",
+        type=str,
+        default="tesis/figuras/nemenyi_cd.png",
+        help="Ruta de salida para el diagrama CD de Nemenyi (vacio para omitir)",
+    )
     args = parser.parse_args()
 
-    run_statistical_tests(csv_path=args.csv, output_dir=args.output_dir)
+    run_statistical_tests(
+        csv_path=args.csv,
+        output_dir=args.output_dir,
+        cd_figure=args.cd_figure or None,
+    )
 
 
 if __name__ == "__main__":

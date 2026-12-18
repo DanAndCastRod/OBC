@@ -89,7 +89,7 @@
       "description": "GA-SA vs best{GA,SA,DE}: gap <= 2% (promedio por instancia)",
       "test_name": "one-sample t-test (one-sided)",
       "statistic": -18.024425584407414,
-      "p_value": 1.3478832793180185e-17,
+      "p_value": 1.3478832793180183e-17,
       "effect_size": -0.024970737305649922,
       "effect_label": "negligible",
       "ci_lower": 0.3700339269289698,
@@ -493,7 +493,7 @@
         }
       ],
       "n_instances": 10,
-      "note": "Friedman bloqueado por instancia dentro del estrato; con 3 instancias por tamano la potencia es limitada \u2014 el analisis confirmatorio principal sigue siendo el bloqueado global."
+      "note": "Friedman bloqueado por instancia dentro del estrato (10 instancias); el analisis confirmatorio global agrega los estratos."
     },
     "medium": {
       "algorithms": [
@@ -579,7 +579,7 @@
         }
       ],
       "n_instances": 10,
-      "note": "Friedman bloqueado por instancia dentro del estrato; con 3 instancias por tamano la potencia es limitada \u2014 el analisis confirmatorio principal sigue siendo el bloqueado global."
+      "note": "Friedman bloqueado por instancia dentro del estrato (10 instancias); el analisis confirmatorio global agrega los estratos."
     },
     "large": {
       "algorithms": [
@@ -665,7 +665,7 @@
         }
       ],
       "n_instances": 10,
-      "note": "Friedman bloqueado por instancia dentro del estrato; con 3 instancias por tamano la potencia es limitada \u2014 el analisis confirmatorio principal sigue siendo el bloqueado global."
+      "note": "Friedman bloqueado por instancia dentro del estrato (10 instancias); el analisis confirmatorio global agrega los estratos."
     }
   },
   "nemenyi": {

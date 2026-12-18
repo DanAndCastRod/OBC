@@ -355,7 +355,7 @@
       }
     ],
     "friedman_chi2": 16.07142857142857,
-    "friedman_p": 0.001096380191112724,
+    "friedman_p": 0.0010963801911127238,
     "wilcoxon_holm": [
       {
         "group1": "ga",
@@ -377,8 +377,8 @@
         "group1": "ga",
         "group2": "ga_sa",
         "statistic": 0.0,
-        "p_raw": 0.10880943004054569,
-        "p_adj_holm": 0.21761886008109138,
+        "p_raw": 0.10880943004054568,
+        "p_adj_holm": 0.21761886008109135,
         "reject": false
       },
       {
@@ -791,7 +791,7 @@
         "observed_sd_pct": 18.294826415210053,
         "n_instances": 9,
         "threshold_pct": 15.0,
-        "achieved_power": 0.01931492974383442,
+        "achieved_power": 0.019314929743834308,
         "n_required_80pct_power": null
       }
     ]

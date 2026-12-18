@@ -290,7 +290,7 @@ La **optimización multi-objetivo** en la industria alimentaria ha experimentado
 - Minimización de penalizaciones por demanda no satisfecha
 - Maximización del nivel de servicio al cliente
 
-La incorporación de **algoritmos evolutivos** y metaheurísticas hibridizadas, como lo documentan Arteaga-Cabrera et al. [@Arteaga2025], ha permitido abordar estos problemas complejos de forma efectiva en la industria alimentaria. Este proyecto se posiciona como una **contribución directa** a esta línea de investigación, aplicando metaheurísticas (GA, SA, DE, GA-SA) a un problema de planificación de coproductos en el procesamiento avícola. Si bien el modelo propuesto utiliza una función objetivo escalar (beneficio esperado ponderado), los principios de optimización multi-criterio representan una línea de extensión natural.
+La incorporación de **algoritmos evolutivos** y metaheurísticas hibridizadas, como lo documentan Arteaga-Cabrera et al. [@Arteaga2025], ha permitido abordar estos problemas complejos de forma efectiva en la industria alimentaria. Este proyecto se posiciona como una **contribución directa** a esta línea de investigación, aplicando metaheurísticas (GA, SA, DE, GA-SA) a un problema de planificación de coproductos en el procesamiento avícola. A diferencia de problemas con criterios inconmensurables (como emisiones frente a tiempo), en la planificación táctica de planta los cuatro criterios anteriores poseen valoración monetaria directa y auditable en pesos colombianos (COP): precios de mercado, tarifas de cuarto frío y penalizaciones contractuales por faltante. Por ello, una función objetivo escalar de **beneficio neto esperado** internaliza económicamente el compromiso entre ingresos, costos e inventarios sin requerir pesos subjetivos arbitrarios, dejando la exploración explícita de frentes de Pareto (e.g., NSGA-II) como extensión natural (§8.5).
 
 Adicionalmente, la comparación rigurosa de diferentes técnicas metaheurísticas en el contexto específico de la industria avícola genera conocimiento valioso sobre la efectividad de estas técnicas en problemas del mundo real con características particulares (perecibilidad, estocasticidad, restricciones sanitarias).
 
@@ -365,15 +365,14 @@ En el contexto de la industria alimentaria, Arteaga-Cabrera et al. [@Arteaga2025
 
 ### 4.2. Marco Teórico y Estado del Arte
 
-#### 4.2.1. Complejidad NP-hard del CLSP
+#### 4.2.1. Complejidad NP-hard del CLSP y Reducción Formal del Modelo Propuesto
 
-La demostración formal de la complejidad NP-hard del CLSP con costos fijos de setup se remonta al trabajo seminal de **Florian et al.** [-@Florian1980], quienes probaron que el problema de planificación de producción determinista con costos fijos es NP-hard. **Bitran y Yanasse** [-@BitranYanasse1982] extendieron este resultado al CLSP capacitado, demostrando que la inclusión de restricciones de capacidad no simplifica el problema.
+La demostración formal de la complejidad NP-hard del CLSP con costos fijos de setup se remonta al trabajo seminal de **Florian et al.** [-@Florian1980], quienes probaron mediante reducción desde el problema de la mochila/partición que la planificación de producción mono-producto en horizonte finito con costos fijos de activación y capacidades finitas es NP-hard. **Bitran y Yanasse** [-@BitranYanasse1982] caracterizaron la familia de subproblemas capacitados y demostraron que incluso con costos lineales de producción e inventario y capacidad constante por periodo, el CLSP con costo fijo de setup permanece NP-hard. Trabajos posteriores confirmaron que extensiones como *setup carryover* [@Goren2016], lotes mínimos [@Mahdieh2018] y dos etapas estocásticas [@Rahmani2025] preservan o incrementan dicha dureza computacional.
 
-**Goren y Tunali** [-@Goren2016] confirmaron esta clasificación y demostraron que agregar *setup carryover* (continuidad de setup entre periodos) y *backordering* (pedidos pendientes) incrementa aún más la dificultad computacional. Su trabajo propone un enfoque híbrido de Fix-and-Optimize para abordar estas variantes.
+Para evitar depender únicamente de analogías con modelos que incluyen transporte o tiempos de entrega, se verifica directamente que el problema formulado en la Sección 5 contiene al CLSP clásico como caso particular mediante una **reducción en tiempo polinomial**:
 
-**Rahmani et al.** [-@Rahmani2025] extendieron la conclusión de NP-hardness al *two-stage stochastic capacitated lot-sizing*, confirmando explícitamente que la extensión estocástica preserva la complejidad. Este resultado es directamente aplicable al problema abordado en este trabajo, que combina lot-sizing capacitado con escenarios estocásticos de demanda.
-
-**Mahdieh et al.** [-@Mahdieh2018] demostraron que agregar restricciones de lote mínimo con *setup crossover* (continuidad de setup entre periodos consecutivos) incrementa aún más la complejidad del problema base. El modelo propuesto en este trabajo, que combina múltiples productos, incertidumbre estocástica, costos fijos de setup, lote mínimo y perecibilidad, es por tanto formalmente **NP-hard**, justificando plenamente el uso de metaheurísticas.
+*   **Reducción desde CLSP mono-producto con setup fijo:** Dada cualquier instancia determinista del CLSP con horizonte $n_t$, demandas $D_t \geq 0$, capacidad $C$, costo fijo de setup $F$, costo unitario de producción $c$ y costo de inventario $h$ [@Florian1980; @BitranYanasse1982], se construye en tiempo $O(n_t)$ una instancia del modelo de la Sección 5 fijando un único producto ($n_p = 1$, $\alpha_1 = 1$, $W = 1$), un solo escenario ($|\Omega| = 1$, $\pi_1 = 1$, $d_{1t1} = D_t$), lote mínimo nulo ($Q^{min} = 0$, $Q^{max} = C$), vida útil no restrictiva ($L_1 = n_t$), precio nulo ($r_1 = 0$), costos $c^{prod} = c$, $c^{inv}_1 = h$, y penalización prohibitiva $c^{pen}_1 > F + C(c + n_t h)$. Bajo esta parametrización, toda solución óptima factible fuerza $u_{1t1} = 0$ ($v_{1t1} = D_t$) y maximizar $Z$ equivale exactamente a minimizar $\sum_t (c\, q_t + F\, y_t + h\, I_{1t1})$ sujeto a $I_{1t1} = I_{1,t-1,1} + q_t - D_t$ y $0 \leq q_t \leq C\, y_t$ con $y_t \in \{0,1\}$. Como este caso particular es NP-hard, el problema general de planificación de coproductos propuesto es **NP-hard**.
+*   **Naturaleza combinatoria multi-producto:** En el caso avícola completo ($n_p \geq 6$ formas de corte acopladas por $\alpha_p$, $Q^{min} > 0$, $L_p < n_t$ y $|\Omega|$ escenarios), aunque la materia prima de entrada es una sola especie (carcasa de pollo), la decisión binaria-entera de primera etapa $(y_t, q_t) \in \{0,1\}^{n_t} \times (\{0\} \cup [Q^{min}, Q^{max}])^{n_t}$ induce $2^{n_t}$ patrones discretos de activación cuyas consecuencias de inventario, caducidad y faltantes se acoplan simultáneamente sobre múltiples coproductos con demandas y vidas útiles asimétricas.
 
 #### 4.2.2. Lot-Sizing con Perecibilidad en FPI
 
@@ -539,13 +538,13 @@ El modelo propuesto se formula como un problema de **Programación Lineal Entera
 - $I_{pt\omega}$: Inventario del coproducto $p$ al final de $t$, escenario $\omega$
 - $u_{pt\omega}$: Demanda no satisfecha del coproducto $p$ en $t$, escenario $\omega$
 
-| Perfil | $n_p$ | $n_t$ | $n_\omega$ | Variables 1ª etapa | Variables 2ª etapa | Total variables | Restricciones |
-|--------|:-----:|:-----:|:----------:|:------------------:|:------------------:|:---------------:|:-------------:|
-| Small | 5 | 6 | 10 | 12 | 900 | 912 | ~1,080 |
-| Medium | 8 | 12 | 50 | 24 | 14,400 | 14,424 | ~16,800 |
-| Large | 8 | 30 | 100 | 60 | 72,000 | 72,060 | ~84,000 |
+| Perfil | Formas ($n_p$) | $n_t$ (v1 / v2) | $n_\omega$ | Vars. 1ª etapa | Vars. 2ª etapa | Total variables | Restricciones |
+|--------|:--------------:|:---------------:|:----------:|:--------------:|:--------------:|:---------------:|:-------------:|
+| Small | 6 (5 piezas) | 12 / 12 | 20 | 96 | 4,320 | 4,416 | 5,988 |
+| Medium | 6 (5 piezas) | 12 / 18 | 50 | 96 / 144 | 10,800 / 16,200 | 10,896 / 16,344 | 14,628 / 21,942 |
+| Large | 8 (6 piezas) | 24 / 24 | 100 | 240 | 57,600 | 57,840 | 77,376 |
 
-: Conteo de variables y restricciones por tamaño de instancia {#tbl:tabla_4}
+: Conteo exacto de variables y restricciones del MILP por tamaño de instancia (v1 / v2) {#tbl:tabla_4}
 
 ### 5.2. Función Objetivo
 
@@ -617,14 +616,14 @@ y_t \in \{0,1\}, \quad q_t \in \mathbb{Z}^+, \quad v_{pt\omega}, I_{pt\omega}, u
 El modelo sigue la estructura clásica de programación estocástica de dos etapas [@Birge2011]:
 
 *   **Primera etapa (*here-and-now*):** Las decisiones de setup $y_t$ y producción $q_t$ se toman **antes** de conocer la demanda real. Estas son las variables que las metaheurísticas optimizan directamente.
-*   **Segunda etapa (*wait-and-see*):** Las decisiones de venta $v_{pt\omega}$, inventario $I_{pt\omega}$ y demanda insatisfecha $u_{pt\omega}$ se determinan **después** de observar cada escenario $\omega$. En la implementación, estas variables se calculan mediante un decodificador greedy determinista (§6.2).
+*   **Segunda etapa (*wait-and-see*):** Las decisiones de venta $v_{pt\omega}$, inventario $I_{pt\omega}$ y demanda insatisfecha $u_{pt\omega}$ se determinan **después** de observar cada escenario $\omega$. En la implementación, estas variables se calculan mediante un decodificador greedy determinista (§6.6).
 
 ![Estructura de programación estocástica de dos etapas. Las decisiones de primera etapa (setup y producción) se toman antes de conocer la demanda; las de segunda etapa (ventas, inventario) se adaptan a cada escenario.](figuras/mermaid_fig_4.png){#fig:fig_4 width=75% short-caption="Estructura de programación estocástica de dos etapas"}
 
 
 ### 5.5. Validación con Solver Exacto (CBC)
 
-El modelo fue validado resolviendo las instancias de prueba con el solver exacto CBC (COIN-OR Branch and Cut) integrado en PuLP, con un límite de tiempo de 300 segundos y extracción de la mejor cota dual (*best bound*) para certificar la calidad de las soluciones. Para los tamaños evaluados, **CBC alcanza optimalidad probada en todos los casos**: las instancias Small se resuelven en segundos, las Medium en decenas de segundos y las Large (hasta $\approx 58{,}000$ variables) en 17–140 segundos según el régimen económico. La solución óptima certificada sirve como referencia (*benchmark*) para medir el gap de las metaheurísticas contra el óptimo verdadero — no contra un incumbente — en todos los tamaños.
+El modelo fue validado resolviendo las instancias de prueba con el solver exacto CBC (COIN-OR Branch and Cut) integrado en PuLP, con un límite de tiempo de 300 segundos y extracción de la mejor cota dual (*best bound*) para certificar la calidad de las soluciones. Para los tamaños evaluados, **CBC alcanza optimalidad probada en todos los casos**: las instancias Small se resuelven en segundos, las Medium en decenas de segundos y las Large (hasta $\approx 58{,}000$ variables) en 17–160 segundos según el régimen económico. La solución óptima certificada sirve como referencia (*benchmark*) para medir el gap de las metaheurísticas contra el óptimo verdadero — no contra un incumbente — en todos los tamaños.
 
 Esta capacidad del solver exacto en los tamaños estudiados obliga a precisar la justificación de las metaheurísticas, que no descansa en una supuesta intratabilidad de estas instancias sino en tres argumentos verificados empíricamente (§7): (i) su comportamiento *anytime* — alcanzan el 99% de su calidad final en una fracción del tiempo, y en instancias Medium y Large llegan al 99% del óptimo antes de que CBC termine de certificar—; (ii) su escalabilidad esperada hacia instancias de tamaño industrial real ($n_t = 52$, $n_\omega = 500$), donde el crecimiento exponencial del árbol de búsqueda del MILP sí se vuelve limitante; y (iii) su flexibilidad para incorporar extensiones no lineales o multi-objetivo sin reformular el modelo.
 
@@ -652,7 +651,7 @@ Las **variables de segunda etapa** ($v_{pt\omega}$, $I_{pt\omega}$, $u_{pt\omega
 **Ejemplo numérico.** Para una instancia con $n_t = 6$ periodos, $Q^{min} = 100$ y $Q^{max} = 1000$, un cromosoma válido podría ser:
 
 | Periodo $t$ | 1 | 2 | 3 | 4 | 5 | 6 |
-|:--|:--:|:--:|:--:|:--:|:--:|:--:|
+|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | $y_t$ (setup) | 1 | 1 | 0 | 1 | 0 | 1 |
 | $q_t$ (carcasas) | 750 | 420 | 0 | 1000 | 0 | 300 |
 
@@ -672,7 +671,7 @@ En este ejemplo, la línea se activa en los periodos 1, 2, 4 y 6. Nótese la **c
 |\mathcal{S}| = \sum_{k=0}^{n_t} \binom{n_t}{k} \cdot (Q^{max} - Q^{min} + 1)^k
 \end{equation}
 
-donde $k$ es el número de periodos activos. Para la instancia Medium ($n_t = 12$, $Q^{min} = 100$, $Q^{max} = 1000$), esto equivale a $|\mathcal{S}| = (1 + 901)^{12} \approx 8.7 \times 10^{35}$, un espacio que impide la enumeración exhaustiva y justifica el uso de metaheurísticas.
+donde $k$ es el número de periodos activos. Incluso con un horizonte de $n_t = 12$ y un rango ilustrativo $[Q^{min}, Q^{max}] = [100, 1000]$, esto equivale a $|\mathcal{S}| = (1 + 901)^{12} \approx 8.7 \times 10^{35}$ (y supera $10^{43}$ con el rango operativo $[500, 5000]$ de las instancias reales), un espacio que impide la enumeración exhaustiva y justifica el uso de metaheurísticas.
 
 ### 6.2. Operadores de Vecindad
 
@@ -708,7 +707,7 @@ El SA utiliza una selección probabilística entre las tres opciones en cada ite
 Este mecanismo permite al SA alternar entre movimientos exploratorios (cambiar estructura) y explotatorios (refinar cantidades) de manera adaptativa.
 
 | | $t=1$ | $t=2$ | $t=3$ | $t=4$ | $t=5$ | $t=6$ | Acción |
-|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--|
+|:--|:---:|:---:|:---:|:---:|:---:|:---:|:--|
 | $\mathbf{y}$ Original | 1 | 1 | 0 | 1 | 0 | 1 | — |
 | $\mathbf{q}$ Original | 750 | 420 | 0 | 1000 | 0 | 300 | — |
 | $\mathbf{y}'$ Toggle ($t_1=3$) | 1 | 1 | **1** | 1 | 0 | 1 | Activar $t=3$ |
@@ -735,7 +734,7 @@ El cruce de dos puntos genera dos hijos intercambiando un segmento central entre
 El mismo patrón de intercambio se aplica al vector $\mathbf{q}$. Tras el cruce, se aplica el mecanismo de reparación (§6.4) para garantizar factibilidad.
 
 | | $t=1$ | $t=2$ | $t=3$ | $t=4$ | $t=5$ | $t=6$ |
-|:--|:--:|:--:|:--:|:--:|:--:|:--:|
+|:--|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Padre 1** $\mathbf{y}$ | 1 | 1 | 0 | 1 | 0 | 1 |
 | **Padre 1** $\mathbf{q}$ | 750 | 420 | 0 | 1000 | 0 | 300 |
 | **Padre 2** $\mathbf{y}$ | 0 | 1 | 1 | 0 | 1 | 1 |
@@ -757,7 +756,7 @@ La mutación opera gen por gen sobre el cromosoma, aplicando dos tipos de pertur
 2. **Perturbación de cantidad:** Para cada gen $q_t$ con $y'_t = 1$, se perturba con probabilidad $p_{quantity}$:
    $$q'_t = \text{clamp}(q_t + \mathcal{N}(0, \delta \cdot Q^{max}), Q^{min}, Q^{max})$$
 
-Los valores típicos calibrados son $p_{toggle} \approx 0.05$–$0.10$ y $\delta \approx 0.07$–$0.15$ ([@tbl:tabla_5d], §6.11).
+Los valores típicos calibrados son $p_{toggle} \approx 0.05$–$0.10$ y $\delta \approx 0.07$–$0.15$ ([@tbl:tabla_5e], §6.11).
 
 ### 6.4. Mecanismo de Reparación
 
@@ -914,13 +913,13 @@ Cada ejecución tiene un límite de tiempo de 300 segundos. Los experimentos se 
 
 ### 7.2. Perfiles de Instancias
 
-| Perfil | $n_p$ | $n_t$ | $n_\omega$ | $Q^{min}$ | $Q^{max}$ | Seeds | Descripción |
-|--------|:-----:|:-----:|:----------:|:---------:|:---------:|:-----:|-------------|
-| Small | 5 | 6 | 10 | 100 | 1,000 | 42, 123, 456 | Validación contra CBC óptimo |
-| Medium | 8 | 12 | 50 | 100 | 1,000 | 42, 123, 456 | Escala intermedia |
-| Large | 8 | 30 | 100 | 100 | 1,000 | 42, 123, 456 | Escala industrial |
+| Perfil | Formas ($n_p$) | $n_t$ (v1 / v2) | $n_\omega$ | $[Q^{min}, Q^{max}]$ (v1 / v2) | Seeds (v1 / v2) | Descripción |
+|--------|:--------------:|:---------------:|:----------:|:------------------------------:|:---------------:|-------------|
+| Small | 6 (5 piezas) | 12 / 12 | 20 | $[500, 5{,}000]$ / $[2{,}000, 10{,}000]$ | 42, 123, 456 / 201–210 | Validación contra CBC óptimo |
+| Medium | 6 (5 piezas) | 12 / 18 | 50 | $[500, 5{,}000]$ / $[2{,}000, 10{,}000]$ | 42, 123, 456 / 201–210 | Escala táctica intermedia |
+| Large | 8 (6 piezas) | 24 / 24 | 100 | $[1{,}000, 10{,}000]$ / $[2{,}400, 12{,}000]$ | 42, 123, 456 / 201–210 | Escala operativa multi-semana |
 
-: Perfiles de instancias de prueba {#tbl:tabla_6}
+: Perfiles de instancias de prueba en las campañas diagnóstica (v1) y confirmatoria (v2) {#tbl:tabla_6}
 
 Las instancias fueron generadas con datos calibrados de la industria avícola colombiana: proporciones anatómicas basadas en literatura, precios de mercado FENAVI, y demanda con distribución log-normal estacional.
 
@@ -935,7 +934,7 @@ Las instancias fueron generadas con datos calibrados de la industria avícola co
 
 : Resultados principales por algoritmo (promedio sobre 270 ejecuciones c/u) {#tbl:tabla_7}
 
-El híbrido **GA-SA obtiene el mejor rendimiento promedio**, seguido por DE, GA y SA. La lectura estadística depende del nivel de agregación: en vista por corridas (ANOVA) no se observa diferencia global ($F = 0.259$, $p = 0.855$), pero al bloquear por instancia sí aparece diferencia global (Friedman $\chi^2 = 16.07$, $p = 0.0011$). Las comparaciones pareadas con corrección Holm muestran diferencia consistente entre SA y {DE, GA-SA}, mientras que **GA-SA y DE permanecen prácticamente empatados en magnitud de efecto** (diferencia media relativa \(\approx 0.024\%\)).
+El híbrido **GA-SA obtiene el mejor rendimiento promedio**, seguido por DE, GA y SA. La lectura estadística depende del nivel de agregación: en vista por corridas (ANOVA) no se observa diferencia global ($F = 0.259$, $p = 0.855$), pero al bloquear por instancia sí aparece diferencia global (Friedman $\chi^2 = 16.07$, $p = 0.0011$). Las comparaciones pareadas con corrección Holm muestran diferencia consistente entre SA y {DE, GA-SA}, mientras que **GA-SA y DE permanecen prácticamente empatados en magnitud de efecto** (diferencia media relativa $\approx 0.024\%$).
 
 ![Distribución de fitness ($Z$) por algoritmo. GA-SA y DE muestran las medianas más altas, mientras SA presenta la mayor variabilidad.](figuras/boxplot_fitness.png){width=80% #fig:fig_11 short-caption="Distribución de fitness ($Z$) por algoritmo"}
 
@@ -960,10 +959,10 @@ El híbrido **GA-SA obtiene el mejor rendimiento promedio**, seguido por DE, GA 
 
 **H1 (NO SOPORTADA):** La mejora promedio por instancia de las metaheurísticas sobre el baseline es de 0.59–1.10%, inferior al umbral del 5%. El baseline (estrategia de capacidad máxima) resulta ser una heurística fuerte para este problema. El tamaño de efecto es negligible ($d < 0.04$).
 
-**H2 (PARCIALMENTE SOPORTADA):** El componente de calidad de la hipótesis sí se soporta: el gap del GA-SA respecto a la mejor metaheurística individual es -0.02% por instancia (IC: [-0.06%, 0.01%]), inferior al umbral del 2% ($p = 1.95 \times 10^{-3}$). La versión por corrida mantiene la misma dirección ($p = 7.4 \times 10^{-50}$), pero se reporta como evidencia complementaria. Esto confirma equivalencia práctica de calidad entre GA-SA y el mejor algoritmo individual. El componente de tiempo, en cambio, **no se soporta**: GA-SA requiere en promedio 52.5 veces el tiempo de CBC por instancia, muy lejos del umbral del 50% planteado en la formulación original de la hipótesis (§2.6).
+**H2 (PARCIALMENTE SOPORTADA):** El componente de calidad de la hipótesis sí se soporta: el gap del GA-SA respecto a la mejor metaheurística individual es -0.02% por instancia (IC: [-0.06%, 0.01%]), inferior al umbral del 2% ($p = 1.95 \times 10^{-3}$). La versión por corrida mantiene la misma dirección ($p = 7.4 \times 10^{-50}$), pero se reporta como evidencia complementaria. Esto confirma equivalencia práctica de calidad entre GA-SA y el mejor algoritmo individual. El componente de tiempo, en cambio, **no se soporta**: GA-SA requiere en promedio 52.5 veces el tiempo de CBC por instancia, muy lejos del umbral del 50% planteado en la formulación original de la hipótesis (§1.4).
 
-**H3 (NO SOPORTADA):** En el endpoint primario (inventario promedio total por instancia), las reducciones observadas (12.2%–17.5% según algoritmo) no alcanzan evidencia estadística suficiente frente al umbral del 15% (\(p = 0.455\) en el contraste one-sided por instancia).  
-Como lectura secundaria, el endpoint de baja rotación muestra 22.3% para SA con \(p = 0.0417\), pero solo 3/9 instancias son informativas (\(baseline > 0\)); por protocolo (\(n_{informativo} \geq 5\)) se reporta como evidencia exploratoria y no confirmatoria.
+**H3 (NO SOPORTADA):** En el endpoint primario (inventario promedio total por instancia), las reducciones observadas (12.2%–17.5% según algoritmo) no alcanzan evidencia estadística suficiente frente al umbral del 15% ($p = 0.455$ en el contraste one-sided por instancia).  
+Como lectura secundaria, el endpoint de baja rotación muestra 22.3% para SA con $p = 0.0417$, pero solo 3/9 instancias son informativas ($\text{baseline} > 0$); por protocolo ($n_{\text{informativo}} \geq 5$) se reporta como evidencia exploratoria y no confirmatoria.
 
 Los veredictos anteriores corresponden al **régimen v1**. Un análisis de potencia a posteriori muestra además que, en ese régimen, el diseño no podía detectar los umbrales declarados: con el efecto observado como efecto verdadero, la potencia de H1 era $\approx 0$ (el efecto de 0.6–1.1% queda por debajo del umbral del 5%) y la de H3 entre 0.02 y 0.10 con $n=9$ instancias. La campaña confirmatoria (§7.5) rediseña las instancias y el tamaño muestral para resolver ambas limitaciones.
 
@@ -971,7 +970,7 @@ Los veredictos anteriores corresponden al **régimen v1**. Un análisis de poten
 
 El diagnóstico de la campaña v1 identificó por qué el baseline trivial resultaba casi óptimo: (i) la demanda agregada excedía la capacidad de la planta, de modo que producir a tope minimizaba la demanda insatisfecha; (ii) el costo de setup (500 mil COP/día, $\approx 0.1\%$ del margen diario) hacía irrelevante apagar la línea; y (iii) el decodificador original no aplicaba la caducidad del inventario, lo que además invalidaba la comparación de inventarios contra el modelo exacto. La campaña v2 corrige el diseño en las tres direcciones y fortalece la inferencia estadística:
 
-*   **Instancias no triviales (30 = 10 por tamaño, seeds 201–210):** capacidad con holgura ($Q^{max}$ = 10,000–12,000 carcasas/día), costo de setup de 50 millones COP/día y demanda volátil (amplitud estacional 0.35). Validación con CBC: el plan óptimo **apaga la línea 1–5 días** por horizonte y el baseline de capacidad máxima queda 10–28% por debajo del óptimo. Medium se diferencia estructuralmente de Small (18 vs 12 periodos). La parvada es una mezcla realista de perfiles de pollo (30% liviano / 50% estándar / 20% pesado) con proporciones anatómicas propias por perfil.
+*   **Instancias no triviales (30 = 10 por tamaño, seeds 201–210):** capacidad con holgura ($Q^{max}$ = 10,000–12,000 carcasas/día), costo de setup de 50 millones COP/día y demanda volátil (amplitud estacional 0.35). Validación con CBC: el plan óptimo **apaga la línea 1–5 días** por horizonte y el baseline de capacidad máxima queda 10–29% por debajo del óptimo. Medium se diferencia estructuralmente de Small (18 vs 12 periodos). La parvada es una mezcla realista de perfiles de pollo (30% liviano / 50% estándar / 20% pesado) con proporciones anatómicas propias por perfil.
 *   **Unidad estadística fortalecida:** 30 instancias con 6 réplicas (la unidad de análisis es la instancia; $n=30$ vs $n=9$ de v1), para un total de **780 ejecuciones**.
 *   **Comparación justa:** presupuesto igualado de 20,000 evaluaciones de fitness para las cuatro metaheurísticas (SA encadena reinicios hasta agotarlo) y decodificador común con caducidad de inventario y tope de demanda esperada (§6.6) para todos los algoritmos, incluido el baseline.
 *   **Gap certificado:** CBC alcanzó optimalidad probada en las 30 instancias, por lo que todos los gaps se miden contra el óptimo verdadero.
@@ -986,7 +985,9 @@ Los resultados por tamaño de instancia:
 
 : Gap frente al óptimo certificado por algoritmo y tamaño — campaña v2 {#tbl:tabla_v2}
 
-Tres lecturas se desprenden de la [@tbl:tabla_v2]. Primera, **el baseline se degrada con el tamaño del horizonte** (9.9% → 28.6%): cuanto más pesa la decisión de setup, más costoso es ignorarla. Segunda, con las cuatro metaheurísticas **re-calibradas para el régimen v2** (Optuna/TPE, 40 trials por algoritmo) y presupuesto igualado, **todas convergen a gaps de 4.6–5.9%**: la paridad es el resultado, no la excepción. Tercera, esa convergencia demuestra que el ranking observado con calibración asimétrica (donde SA quedaba último y luego, re-calibrado él solo, pasaba a primero) era un artefacto de la calibración — un hallazgo metodológico en sí mismo: **la elección del algoritmo importa menos que calibrarlo para el régimen correcto**.
+![Contraste estructural entre regímenes económicos: gap medio frente al óptimo certificado por CBC para el baseline proporcional y el híbrido GA-SA en la campaña diagnóstica (v1, izquierda) y en la campaña confirmatoria (v2, derecha).](figuras/regimes_comparison.png){width=100% #fig:fig_regimes short-caption="Contraste de gaps frente al óptimo entre los regímenes v1 y v2"}
+
+Tres lecturas se desprenden de la [@tbl:tabla_v2] y la [@fig:fig_regimes]. Primera, **el baseline se degrada con el tamaño del horizonte** (9.9% → 28.6%): cuanto más pesa la decisión de setup, más costoso es ignorarla. Segunda, con las cuatro metaheurísticas **re-calibradas para el régimen v2** (Optuna/TPE, 40 trials por algoritmo) y presupuesto igualado, **todas convergen a gaps de 4.6–5.9%**: la paridad es el resultado, no la excepción. Tercera, esa convergencia demuestra que el ranking observado con calibración asimétrica (donde SA quedaba último y luego, re-calibrado él solo, pasaba a primero) era un artefacto de la calibración — un hallazgo metodológico en sí mismo: **la elección del algoritmo importa menos que calibrarlo para el régimen correcto**.
 
 Los veredictos de hipótesis en el régimen v2 (unidad = instancia, $n=30$):
 
@@ -994,19 +995,19 @@ Los veredictos de hipótesis en el régimen v2 (unidad = instancia, $n=30$):
 |:---------:|:------:|:------------:|:-------:|:-----:|:------------:|
 | **H1** (mejora costo vs baseline) | $\geq 5\%$ | 20.2%–20.8% según MH | $<10^{-4}$ | 1.8 | **SOPORTADA** |
 | **H2** (GA-SA vs mejor MH) | gap $\leq 2\%$ | $+0.54\%$ | $<10^{-4}$ | $1.2$ | **SOPORTADA** (calidad) |
-| **H3** (reducción inventario) | $\geq 15\%$ | 28.3%–31.0% según MH | $<10^{-4}$ | 11–13 | **SOPORTADA** |
+| **H3** (reducción inventario) | $\geq 15\%$ | 28.3%–31.0% según MH | $<10^{-4}$ | 10.7–12.8 | **SOPORTADA** |
 
 : Veredicto de hipótesis en la campaña v2 {#tbl:tabla_v2h}
 
-La potencia alcanzada es 1.000 para H1 y H3 (bastarían 6 y 3 instancias, respectivamente, para 80% de potencia con los efectos observados). El componente de *tiempo* de H2 (tiempo $\leq 50\%$ del solver exacto) sigue sin cumplirse en tiempo total (GA-SA usa en promedio $\approx 1.6\times$ el tiempo de CBC, frente a $52.5\times$ en v1); sin embargo, el análisis *anytime* ([@fig:fig_anytime_v2]) matiza esa lectura: la mediana de GA-SA alcanza el 99% de la mejor solución conocida en 2.5 s (Small), 11.1 s (Medium) y 54.3 s (Large) — y DE en 1.6, 4.0 y 17.4 s — **antes de que CBC complete la certificación del óptimo en Medium y Large** (30.9 s y 138.5 s).
+La potencia alcanzada es 1.000 para H1 y H3 (bastarían 6 y 3 instancias, respectivamente, para 80% de potencia con los efectos observados). El componente de *tiempo* de H2 (tiempo $\leq 50\%$ del solver exacto) sigue sin cumplirse frente al umbral del 50%: la razón media por instancia es $4.70\times$ (frente a $52.5\times$ en v1), dominada por el estrato Small ($11.7\times$, donde CBC resuelve en $1.8$ s), mientras que en Medium es $1.63\times$ ($39.9$ s vs. $25.1$ s), en Large GA-SA ya resulta **más rápido que CBC** ($0.76\times$: $119.3$ s vs. $159.4$ s) y en tiempo medio global agregado ambos se equilibran ($0.97\times$: $60.0$ s vs. $62.1$ s). Además, el análisis *anytime* ([@fig:fig_anytime_v2]) muestra que la mediana de DE alcanza el 99% de la mejor solución conocida en 1.6 s (Small), 4.0 s (Medium) y 17.4 s (Large, en el 47% de las corridas; 100% alcanzan el 95% en 8.4 s) — y GA-SA en 2.5 s, 11.1 s y 54.3 s — **mucho antes de que CBC complete la certificación del óptimo en Medium y Large** ($25.1$ s y $159.4$ s en promedio).
 
-![Curvas anytime de la campaña v2: calidad best-so-far (relativa al mejor $Z$ conocido de cada instancia) frente al tiempo de pared, promediada sobre corridas. DE converge más rápido al inicio; GA-SA alcanza la mejor calidad final; SA arranca tarde por sus reinicios encadenados.](figuras/anytime_curves_v2.png){width=100% #fig:fig_anytime_v2 short-caption="Curvas anytime de la campaña v2"}
+![Curvas anytime de la campaña v2: calidad best-so-far (relativa al mejor $Z$ conocido de cada instancia) frente al tiempo de pared, promediada sobre corridas. DE converge más rápido y alcanza la mayor calidad media en Medium y Large; las cuatro estrategias convergen a niveles finales muy próximos y SA arranca más tarde por sus reinicios encadenados.](figuras/anytime_curves_v2.png){width=100% #fig:fig_anytime_v2 short-caption="Curvas anytime de la campaña v2"}
 
 La inferencia no paramétrica confirma la lectura: Friedman bloqueado por instancia rechaza la igualdad global ($p \leq 0.03$ por estrato) y el diagrama de diferencia crítica de Nemenyi ([@fig:fig_nemenyi]) sitúa a DE con el mejor rango promedio (1.77), con GA, SA y GA-SA estadísticamente empatados entre sí (2.73–2.77; $CD = 0.856$); SA es el mejor en el estrato Small y DE en Medium y Large.
 
 ![Diagrama de diferencia crítica (Nemenyi, $\alpha=0.05$) sobre las 30 instancias v2. DE obtiene el mejor rango promedio (1.77); GA, SA y GA-SA quedan estadísticamente empatados. Las barras grises conectan grupos sin diferencia significativa.](figuras/nemenyi_cd.png){width=85% #fig:fig_nemenyi short-caption="Diagrama de diferencia crítica de Nemenyi (campaña v2)"}
 
-En síntesis, la campaña v2 responde la pregunta que la v1 dejó abierta: **el valor de la optimización depende del régimen económico**. Cuando el setup es despreciable y la demanda excede la capacidad, una regla trivial basta; cuando el setup es costoso y existe holgura — el régimen operativo típico de una planta con capacidad dimensionada por encima de la demanda media — las metaheurísticas entregan las mejoras hipotetizadas (20–21% en costo, 28–31% en inventario); con calibración justa las cuatro convergen a gaps de ~5% frente al óptimo certificado, con leve ventaja estadística de DE.
+En síntesis, la campaña v2 responde la pregunta que la v1 dejó abierta: **el valor de la optimización depende del régimen económico**. Cuando el setup es despreciable y la demanda excede la capacidad, una regla trivial basta; cuando el setup es costoso y existe holgura — el régimen operativo típico de una planta con capacidad dimensionada por encima de la demanda media — las metaheurísticas entregan las mejoras hipotetizadas (20.2–20.8% en beneficio, 28.3–31.0% en inventario); con calibración justa las cuatro convergen a gaps de ~5% frente al óptimo certificado, con leve ventaja estadística de DE.
 
 > **Nota sobre las secciones §7.6–§7.13.** Salvo indicación explícita, los
 > análisis de rendimiento, convergencia, escalabilidad, sensibilidad, diversidad
@@ -1058,7 +1059,7 @@ Se realizó un análisis de sensibilidad perturbando tres parámetros clave en e
 3. **Variabilidad de demanda** tiene impacto negligible (±0.35% máximo), indicando que la solución es **robusta** ante cambios en la incertidumbre.
 4. **100% de factibilidad** en todas las configuraciones, confirmando la robustez del decodificador greedy.
 
-**Confirmación multi-instancia (campaña v2).** El análisis anterior (v1) se ejecutó sobre una única instancia base. Para descartar que el ordenamiento de sensibilidad fuera un artefacto de esa instancia, se replicó sobre **tres instancias base del régimen operativo** (small/medium/large de la campaña confirmatoria; 225 ejecuciones). El resultado reproduce el mismo ordenamiento con mayor magnitud, coherente con el régimen v2: los **precios** siguen siendo el parámetro dominante (una perturbación de ±20% desplaza $Z$ en $\approx \mp 47\%$), seguidos de los **costos** ($\approx \pm 27\%$), mientras que la **variabilidad de la demanda** permanece negligible ($\leq 2\%$). La robustez ante incertidumbre de demanda y la sensibilidad a precios son, por tanto, propiedades estructurales del modelo, no de una instancia particular.
+**Confirmación multi-instancia (campaña v2).** El análisis anterior (v1) se ejecutó sobre una única instancia base. Para descartar que el ordenamiento de sensibilidad fuera un artefacto de esa instancia, se replicó sobre **tres instancias base del régimen operativo** (small/medium/large de la campaña confirmatoria; 225 ejecuciones). El resultado reproduce el mismo ordenamiento con mayor magnitud, coherente con el régimen v2: los **precios** siguen siendo el parámetro dominante (una perturbación de ±20% desplaza $Z$ en $\approx \mp 47\%$), seguidos de los **costos** ($\approx \pm 27\%$), mientras que la **variabilidad de la demanda** permanece negligible ($\leq 2.5\%$). La robustez ante incertidumbre de demanda y la sensibilidad a precios son, por tanto, propiedades estructurales del modelo, no de una instancia particular.
 
 ### 7.10. Análisis de Diversidad Poblacional
 
@@ -1072,13 +1073,13 @@ Se realizó un análisis de sensibilidad perturbando tres parámetros clave en e
 
 ### 7.12. Discusión
 
-Los resultados confirman una jerarquía práctica consistente con **Akbari-Aghghaleh et al.** [-@AkbariAghghaleh2025], pero con matices: **GA-SA y DE quedan casi empatados**, GA en tercer lugar y SA por debajo en calidad. La inferencia cambia según el enfoque estadístico: ANOVA por corridas no detecta diferencia global ($p = 0.855$), mientras Friedman por instancia sí ($p = 0.0011$), con diferencias principalmente asociadas a SA frente a {DE, GA-SA}. Esto sugiere un paisaje de fitness parcialmente plano para GA/DE/GA-SA y más inestable para SA.
+En relación con **Akbari-Aghghaleh et al.** [-@AkbariAghghaleh2025], los resultados matizan su hallazgo sobre la superioridad del híbrido GA-SA: en la campaña diagnóstica v1 (sin presupuesto igualado para SA) GA-SA y DE empatan en la cima por encima de GA y SA, mientras que en la campaña confirmatoria v2 —una vez que las cuatro metaheurísticas se re-calibran simétricamente con Optuna/TPE bajo el mismo presupuesto de 20,000 evaluaciones— las cuatro convergen a una banda estrecha de 4.6–5.9% de gap, con leve ventaja de DE (rango Nemenyi 1.77 vs. 2.73–2.77). Desde el punto de vista inferencial, el contraste entre ANOVA por corridas ($p = 0.855$ en v1) y Friedman bloqueado por instancia ($p = 0.0011$ en v1; $p \leq 0.03$ por estrato en v2) demuestra la importancia metodológica de tratar la instancia como unidad experimental para evitar diluir las diferencias algorítmicas en la varianza inter-instancia.
 
-Comparado con **Solano-Blanco et al.** [-@SolanoBlanco2022], quienes reportaron mejoras del 8.6% con MILP estocástico, nuestras metaheurísticas alcanzan mejoras modestas del 0.59–1.10% sobre el baseline. Esta diferencia se explica por:
+Comparado con **Solano-Blanco et al.** [-@SolanoBlanco2022], quienes reportaron mejoras del 8.6% con MILP estocástico en la cadena avícola colombiana, el contraste entre ambas campañas explica la diferencia de magnitud:
 
-1. **Diferente baseline:** Solano-Blanco et al. compararon contra planificación empírica, mientras que nuestro baseline (máxima capacidad + asignación proporcional) es una heurística fuerte.
-2. **Estructura del problema:** En nuestro modelo, la demanda total frecuentemente supera la capacidad de producción, haciendo que producir a $Q^{max}$ sea casi siempre óptimo, lo que reduce el margen de mejora.
-3. **Escala:** Nuestras instancias Large (72,060 variables) superan en escala a los modelos probados por Solano-Blanco et al., demostrando la escalabilidad de las metaheurísticas.
+1. **Régimen económico y estructura del problema:** En la campaña v1 (demanda agregada superior a la capacidad y setup marginal de 500 mil COP/día), producir a $Q^{max}$ todos los días es casi óptimo y las metaheurísticas solo mejoran 0.59–1.10% sobre el baseline. En cambio, en el régimen operativo v2 (holgura de capacidad, setup relevante de 50 millones COP/día y demanda volátil), las decisiones de activación de línea son determinantes y las metaheurísticas alcanzan mejoras del **20.2–20.8%** en beneficio y reducciones del **28.3–31.0%** en inventario.
+2. **Fortaleza del baseline:** Solano-Blanco et al. compararon contra planificación empírica histórica, mientras que el baseline de este estudio emplea el mismo decodificador FIFO con tope de demanda esperada en v2, aislando estrictamente el valor de optimizar las decisiones de primera etapa $(y_t, q_t)$.
+3. **Escala y desempeño *anytime*:** Las instancias Large evaluadas (57,840 variables y 77,376 restricciones) demuestran que las metaheurísticas escalan linealmente con el presupuesto de evaluaciones, superando en rapidez total a CBC en el estrato Large de v2 ($119.3$ s vs. $159.4$ s para GA-SA) y alcanzando soluciones a menos de 5–6% del óptimo certificado.
 
 La validación de robustez confirmó que la mejor solución GA-SA es factible bajo perturbaciones de ±10% en la demanda, con un deterioro máximo de 0.04% en $Z$.
 
@@ -1105,7 +1106,7 @@ La validación de robustez confirmó que la mejor solución GA-SA es factible ba
 
 ### 8.1. Conclusiones por Objetivo Específico
 
-**Objetivo 1 (Formular):** Se formuló exitosamente un modelo MILP multi-periodo con estructura de lot-sizing estocástico de dos etapas. El modelo captura las restricciones de co-producción ($\alpha_p$), setup ($y_t$), lote mínimo ($Q^{min}$), perecibilidad ($L_p$) y demanda estocástica ($d_{pt\omega}$). La formulación se validó con el solver exacto CBC para instancias Small, confirmando la correctitud del modelo.
+**Objetivo 1 (Formular):** Se formuló exitosamente un modelo MILP multi-periodo con estructura de lot-sizing estocástico de dos etapas. El modelo captura las restricciones de co-producción ($\alpha_p$), setup ($y_t$), lote mínimo ($Q^{min}$), perecibilidad ($L_p$) y demanda estocástica ($d_{pt\omega}$). La formulación se validó con el solver exacto CBC alcanzando optimalidad certificada (*best bound*) en las 39 instancias de ambos regímenes (Small, Medium y Large), confirmando la correctitud del modelo.
 
 **Objetivo 2 (Implementar):** Se implementaron exitosamente cuatro metaheurísticas (GA, SA, DE, GA-SA) adaptadas a variables mixtas (binarias + enteras). Cada algoritmo incluye un decodificador greedy que garantiza factibilidad. El código es modular, reproducible y está disponible públicamente.
 
@@ -1120,12 +1121,12 @@ La validación de robustez confirmó que la mejor solución GA-SA es factible ba
 | Hipótesis | Umbral | Régimen v1 | Régimen v2 (confirmatorio) |
 |:---------:|:------:|:----------:|:--------------------------:|
 | **H1**: Mejora vs baseline | $\geq 5\%$ | 0.59–1.10% → **No soportada** | 20.2–20.8% ($p<10^{-4}$) → **Soportada** |
-| **H2**: GA-SA vs mejor MH (calidad; tiempo) | $\leq 2\%$; $\leq 50\%$ CBC | $-0.02\%$; $52.5\times$ → **Parcial** | $+0.54\%$; $\approx 1.7\times$ → **Parcial** (calidad sí; tiempo total no) |
+| **H2**: GA-SA vs mejor MH (calidad; tiempo) | $\leq 2\%$; $\leq 50\%$ CBC | $-0.02\%$; $52.5\times$ → **Parcial** | $+0.54\%$; $4.70\times$ inst. ($0.97\times$ global) → **Parcial** (calidad sí; tiempo $\leq 50\%$ no) |
 | **H3**: Reducción inventario | $\geq 15\%$ | 12.2–17.5% → **No soportada** | 28.3–31.0% ($p<10^{-4}$) → **Soportada** |
 
 : Resumen de veredictos de hipótesis por régimen experimental {#tbl:tabla_10}
 
-La lectura conjunta de ambos regímenes es el hallazgo central de la tesis: **el valor de la optimización de coproductos depende del régimen económico de la planta**. En el régimen v1 (demanda por encima de la capacidad y setup marginal) el problema degenera y una regla trivial es casi óptima — de ahí que H1 y H3 no se soportaran, y el análisis de potencia muestra que ese diseño no podía detectar los umbrales declarados. En el régimen operativo v2 (setup costoso, holgura de capacidad, demanda volátil), las tres hipótesis de mejora se soportan con potencia 1.000: mejora de costo del ~20%, reducción de inventario del 28–31% y equivalencia de calidad de GA-SA con la mejor metaheurística individual (+0.54% ≤ 2%). El componente de tiempo de H2 no se cumple en tiempo total en ningún régimen, pero mejora de $52.5\times$ a $\approx 1.7\times$ el tiempo de CBC, y en la vista *anytime* las metaheurísticas alcanzan el 99% del óptimo antes de que el solver exacto complete la certificación en Medium y Large.
+La lectura conjunta de ambos regímenes es el hallazgo central de la tesis: **el valor de la optimización de coproductos depende del régimen económico de la planta**. En el régimen v1 (demanda por encima de la capacidad y setup marginal) el problema degenera y una regla trivial es casi óptima — de ahí que H1 y H3 no se soportaran, y el análisis de potencia muestra que ese diseño no podía detectar los umbrales declarados. En el régimen operativo v2 (setup costoso, holgura de capacidad, demanda volátil), las tres hipótesis de mejora se soportan con potencia 1.000: mejora de beneficio del 20.2–20.8%, reducción de inventario del 28.3–31.0% y equivalencia de calidad de GA-SA con la mejor metaheurística individual ($+0.54\% \leq 2\%$). El componente de tiempo de H2 ($\leq 50\%$ de CBC) no se cumple en el promedio por instancia ($4.70\times$, inflado por las instancias Small donde CBC tarda $1.8$ s), pero cae a $1.63\times$ en Medium, invierte la ventaja a favor de GA-SA en Large ($0.76\times$: $119.3$ s vs. $159.4$ s) y alcanza paridad en tiempo medio global ($0.97\times$); además, en la vista *anytime* las metaheurísticas alcanzan el 99% de la mejor solución conocida mucho antes de que el solver exacto complete la certificación en Medium y Large.
 
 ### 8.3. Contribuciones Principales
 
@@ -1133,14 +1134,14 @@ La lectura conjunta de ambos regímenes es el hallazgo central de la tesis: **el
 2. **Framework de metaheurísticas comparativo:** Implementación modular de GA, SA, DE y GA-SA con decodificador greedy compartido, reproducible y extensible.
 3. **Evidencia empírica sobre metaheurísticas híbridas:** Bajo calibración justa por régimen, las cuatro estrategias (GA, SA, DE, GA-SA) alcanzan paridad estadística (leve ventaja de DE), matizando la superioridad del híbrido GA-SA reportada por Akbari-Aghghaleh et al. [-@AkbariAghghaleh2025]: la ventaja depende del esfuerzo de calibración, no del algoritmo en sí.
 4. **Conjunto de instancias calibradas en dos regímenes:** 39 instancias (9 del régimen v1 y 30 del operativo v2, estas últimas con perfiles de pollo mezclables en parvada), con parámetros del sector avícola colombiano, disponibles públicamente para benchmarking.
-5. **Caracterización del régimen de valor:** Evidencia de que el beneficio de la optimización depende del régimen económico (setup/holgura/volatilidad), con la frontera cuantificada entre el régimen donde una regla trivial basta y aquel donde las metaheurísticas aportan 17–20% de mejora.
+5. **Caracterización del régimen de valor:** Evidencia de que el beneficio de la optimización depende del régimen económico (setup/holgura/volatilidad), con la frontera cuantificada entre el régimen donde una regla trivial basta y aquel donde las metaheurísticas aportan 20.2–20.8% de mejora en beneficio y 28.3–31.0% de reducción de inventario.
 6. **Análisis de robustez:** Validación de que las soluciones son operativamente viables y robustas ante perturbaciones de demanda (deterioro $\leq 0.04\%$).
 
 ### 8.4. Limitaciones del Estudio
 
-1. **Datos sintéticos:** Las instancias utilizan datos calibrados pero sintéticos. Aunque la cobertura de rangos de precio FENAVI es 100%, la comparación temporal externa sin desfase mantiene correlación baja (\(|\rho|_{prom} \approx 0.19\)); al permitir desfases mensuales, la alineación mejora (\(|\rho_{lag}|_{prom} \approx 0.65\)) pero con desplazamientos de pico no triviales. Por ello, la validación con datos operativos reales de planta sigue siendo necesaria.
-2. **Dependencia del régimen económico:** En el régimen v1 (demanda > capacidad, setup marginal) el baseline de máxima capacidad es casi óptimo y el margen de mejora de las metaheurísticas se anula; los beneficios reportados (17–20%) corresponden al régimen operativo v2. La transferencia a una planta concreta exige verificar en cuál régimen opera.
-3. **Proporciones fijas:** El modelo asume proporciones de coproductos constantes ($\alpha_p$), sin considerar variabilidad inter-lote.
+1. **Datos sintéticos:** Las instancias utilizan datos calibrados pero sintéticos. Aunque la cobertura de rangos de precio FENAVI es 100%, la comparación temporal externa sin desfase mantiene correlación baja ($|\rho|_{\text{prom}} \approx 0.19$); al permitir desfases mensuales, la alineación mejora ($|\rho_{\text{lag}}|_{\text{prom}} \approx 0.65$) pero con desplazamientos de pico no triviales. Por ello, la validación con datos operativos reales de planta sigue siendo necesaria.
+2. **Dependencia del régimen económico:** En el régimen v1 (demanda > capacidad, setup marginal) el baseline de máxima capacidad es casi óptimo y el margen de mejora de las metaheurísticas se anula; los beneficios reportados (20.2–20.8% en utilidad y 28.3–31.0% en inventario) corresponden al régimen operativo v2. La transferencia a una planta concreta exige verificar en cuál régimen opera.
+3. **Proporciones fijas:** El modelo asume proporciones de coproductos constantes por perfil de ave ($\alpha_p$), sin considerar variabilidad genética aleatoria intra-perfil.
 4. **Sin scheduling:** Solo se aborda lot-sizing diario, no el scheduling detallado de la línea de despiece.
 5. **Perecibilidad simplificada:** Se modela como restricción de vida útil discreta, sin considerar deterioro gradual de calidad.
 
@@ -1173,7 +1174,7 @@ Los pseudocódigos detallados y diagramas de flujo de los cuatro algoritmos se p
 
 ### Anexo C: Resultados Detallados por Instancia
 
-Los resultados completos por instancia están disponibles en el archivo `comparison.csv` del repositorio público del proyecto: [https://github.com/DanAndCastRod/OBC](https://github.com/DanAndCastRod/OBC).
+Los resultados completos por instancia están disponibles en los archivos `experiments/results/comparison.csv` (campaña diagnóstica v1) y `experiments/results_v2/comparison.csv` (campaña confirmatoria v2) del repositorio público del proyecto: [https://github.com/DanAndCastRod/OBC](https://github.com/DanAndCastRod/OBC).
 
 ### Anexo D: Herramientas Tecnológicas
 

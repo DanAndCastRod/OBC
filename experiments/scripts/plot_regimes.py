@@ -184,16 +184,16 @@ def generar_figura(
         color="#444444",
     )
     fig.text(
-        0.01,
-        0.005,
-        "Nota: la referencia de v1-Large se registró sin certificado en la campaña original, pero una "
-        "re-corrida instrumentada verificó optimalidad (best bound = Z, 17–19 s); todos los gaps son frente al óptimo.",
-        ha="left",
-        fontsize=8.5,
+        0.5,
+        0.008,
+        "Nota: la referencia de v1-Large se registró sin certificado en la campaña original, pero una re-corrida\n"
+        "instrumentada verificó optimalidad (best bound = Z, 17–19 s); todos los gaps son frente al óptimo certificado.",
+        ha="center",
+        fontsize=8.2,
         color="#666666",
     )
 
-    fig.tight_layout(rect=(0, 0.035, 1, 0.90))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.90))
 
     ruta = Path(salida)
     ruta.parent.mkdir(parents=True, exist_ok=True)

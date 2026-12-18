@@ -61,3 +61,19 @@ Thumbs.db
 .DS_Store
 # Respaldos locales de CSV antes de re-corridas (no versionar)
 experiments/results_v2/*.pre_*
+
+# Temporales de compilación LaTeX / Pandoc / Mermaid
+*.aux
+*.lof
+*.lot
+*.toc
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+tesis/*.log
+anteproyecto/*.log
+*.md.bak
+mermaid-filter.err
+_mermaid_wrapper.bat
+

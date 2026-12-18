@@ -5,6 +5,35 @@ Las entradas más recientes van arriba.
 
 ---
 
+## 2026-12-18 — Auditoría integral pre-cierre, blindaje NP-hard, recompilación y unificación con `main`
+
+- **Auditoría cruzada completa** (`documentacion/reportes/diagnostico_integral_cierre_2026-12-18.md`):
+  verificación de código, 257 tests, reproducibilidad exacta (`reproduce.py`,
+  `diff = 0.0`), bibliografía (41/41 citas en tesis, 100% coincidencia) y
+  consistencia numérica entre CSV/JSON, tesis y presentación.
+- **Dimensiones reales del MILP alineadas**: actualizadas Tabla 4 (§5.1), Tabla 6
+  (§7.2), §7.12 y Lámina 9 del deck con los conteos exactos de las instancias YAML
+  (`4,416`, `10,896`/`16,344` y `57,840` variables; `5,988`, `14,628`/`21,942` y
+  `77,376` restricciones).
+- **Correcciones en `tesis/tesis_coproductos.md`**:
+  - Referencias cruzadas reparadas: `§6.2→§6.6` (§5.4), `tbl:tabla_5d→tbl:tabla_5e`
+    (§6.3.2) y `§2.6→§1.4` (§7.4).
+  - Cifras v2 unificadas tras re-calibración: `20.2–20.8%` en §8.3/§8.4 (en vez de
+    `17–20%`), desglose exacto de `H2-tiempo` (`4.70×` por instancia, `1.63×` en
+    Medium, `0.76×` en Large y `0.97×` global), tiempos exactos de CBC (`25.1 s` y
+    `159.4 s`) y caption corregido en `anytime_curves_v2.png`.
+  - Figura central `regimes_comparison.png` regenerada sin recorte en el pie de
+    nota (`plot_regimes.py`) e integrada en §7.5 (`@fig:fig_regimes`).
+  - **Blindaje ante evaluador MIOE**: añadida reducción polinomial explícita desde
+    CLSP mono-producto con setup fijo en §4.2.1 y justificación contable en COP de
+    la función objetivo escalar frente a formulaciones multi-objetivo en §2.4.
+- **Presentación e higiene del repo**: alineado `sustentacion_coproductos_backup.pdf`
+  en `README_DIA_D.md`, actualizadas Láminas 21–22 con resultados v2, nota
+  estratificada dinámica en `run_statistical_tests.py`, eliminados 12 archivos
+  temporales versionados (`*.aux`, `*.log`, `*.md.bak`, `test.md`, etc.) y
+  recompilados `tesis/tesis_coproductos.pdf`, `tesis/tesis_coproductos.docx` y
+  `output/tesis_coproductos.pdf` (Pandoc 3.6.4 + pandoc-crossref v0.3.19 + XeLaTeX).
+
 ## 2026-07-22 — Refinamientos post-recalibración y rediseño de la presentación
 
 - **Rediseño de la presentación** (docs/presentacion/): tema "tinta institucional"

@@ -137,7 +137,7 @@ def plot_anytime_curves(df: pd.DataFrame, output_path: Path) -> None:
         grid = np.logspace(np.log10(max(0.05, sub["elapsed_seconds"].min())),
                            np.log10(t_max), 120)
 
-        labeled_ends: list[float] = []
+        curves_by_algo: dict[str, np.ndarray] = {}
         for algo in ALGO_ORDER:
             sa = sub[sub["algorithm"] == algo]
             if sa.empty:
@@ -150,15 +150,17 @@ def plot_anytime_curves(df: pd.DataFrame, output_path: Path) -> None:
                 x = g["elapsed_seconds"].to_numpy()
                 # best-so-far es escalonada: interp mantiene el último valor
                 curves.append(np.interp(grid, x, y, left=y[0], right=y[-1]))
-            mean_curve = np.mean(curves, axis=0)
+            curves_by_algo[algo] = np.mean(curves, axis=0)
+
+        end_vals = {a: float(c[-1]) for a, c in curves_by_algo.items()}
+        for algo, mean_curve in curves_by_algo.items():
             ax.plot(grid, mean_curve, lw=1.8, color=ALGO_COLORS[algo],
                     label=ALGO_LABELS[algo])
-            # Etiqueta directa SOLO si no colisiona con otra ya puesta
-            # (las curvas que convergen a 1.0 comparten extremo; para esas
+            # Etiqueta directa SOLO si no colisiona con ninguna otra curva
+            # (las curvas que convergen a ~1.0 comparten extremo; para esas
             # la identidad la da la leyenda).
-            end_val = float(mean_curve[-1])
-            if all(abs(end_val - prev) > 0.025 for prev in labeled_ends):
-                labeled_ends.append(end_val)
+            end_val = end_vals[algo]
+            if all(abs(end_val - other) > 0.025 for a2, other in end_vals.items() if a2 != algo):
                 ax.annotate(
                     ALGO_LABELS[algo], xy=(grid[-1], end_val),
                     xytext=(4, 0), textcoords="offset points",

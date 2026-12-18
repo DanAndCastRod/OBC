@@ -56,7 +56,9 @@ Estructura: 26 láminas de exposición (portada → contribuciones → ¿Pregunt
 
 ---
 
-## 4. Exportar el PDF de respaldo (hazlo la víspera)
+## 4. PDF de respaldo (plan B ya incluido)
+
+El repositorio ya incluye **`sustentacion_coproductos_backup.pdf`** (43 páginas, fragmentos colapsados con `pdfSeparateFragments: false`) listo para abrir si falla el navegador. Si necesitas regenerarlo tras algún ajuste:
 
 1. En Chrome, abrir el archivo con el parámetro de impresión:
    **`sustentacion_coproductos.html?print-pdf`**
@@ -67,7 +69,7 @@ Estructura: 26 láminas de exposición (portada → contribuciones → ¿Pregunt
 5. Márgenes: **Ninguno**.
 6. Activar **"Gráficos de fondo"** (Background graphics) — imprescindible para
    que se vean los fondos azules de las divisorias y los callouts.
-7. Guardar como `sustentacion_coproductos_RESPALDO.pdf` junto al HTML.
+7. Guardar como `sustentacion_coproductos_backup.pdf` junto al HTML.
 
 > El PDF congela las gráficas y los fragmentos en su estado final; es solo un
 > plan B. La versión viva es el HTML.

@@ -1,4 +1,4 @@
-"""
+r"""
 Generador de Tesis — Optimización de Coproductos con Metaheurísticas
 Pipeline: Markdown → PDF (Pandoc + pandoc-crossref + XeLaTeX + citeproc)
 
