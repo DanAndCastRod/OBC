@@ -33,6 +33,9 @@ Las entradas más recientes van arriba.
   temporales versionados (`*.aux`, `*.log`, `*.md.bak`, `test.md`, etc.) y
   recompilados `tesis/tesis_coproductos.pdf`, `tesis/tesis_coproductos.docx` y
   `output/tesis_coproductos.pdf` (Pandoc 3.6.4 + pandoc-crossref v0.3.19 + XeLaTeX).
+- **CI en GitHub Actions**: fijado `actions/setup-python@v5` con Python `3.11`
+  en `.github/workflows/lint-and-test.yml` y `.github/workflows/ci.yml` para
+  evitar incompatibilidad de `numpy==1.26.0` con Python 3.13+ en `ubuntu-latest`.
 
 ## 2026-07-22 — Refinamientos post-recalibración y rediseño de la presentación
 
