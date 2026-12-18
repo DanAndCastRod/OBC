@@ -132,6 +132,9 @@ def _revisar_log():
     n_overfull = len(re.findall(r"Overfull \\hbox \((\d+(?:\.\d+)?)pt", log))
     if n_overfull:
         problemas.append(f"{n_overfull} overfull hbox (revisar tablas anchas)")
+    n_vbox = len(re.findall(r"Overfull \\vbox \((\d+(?:\.\d+)?)pt", log))
+    if n_vbox:
+        problemas.append(f"{n_vbox} overfull vbox (desborde vertical sobre pie de página)")
 
     if problemas:
         print("  ⚠ Advertencias del log de XeLaTeX:")
@@ -160,8 +163,11 @@ def generar_pdf():
         return False
 
     _revisar_log()
+    output_mirror = SCRIPT_DIR.parent / "output" / THESIS_PDF
+    output_mirror.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(THESIS_PDF, output_mirror)
     size_kb = Path(THESIS_PDF).stat().st_size / 1024
-    print(f"  ✓ PDF generado: {THESIS_PDF} ({size_kb:.0f} KB)")
+    print(f"  ✓ PDF generado: {THESIS_PDF} y sincronizado en {output_mirror} ({size_kb:.0f} KB)")
     return True
 
 

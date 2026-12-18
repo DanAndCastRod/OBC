@@ -9,6 +9,8 @@ header-includes:
   - \usepackage{graphicx}
 figureTitle: "Figura"
 tableTitle: "Tabla"
+lofTitle: "## Lista de Figuras"
+lotTitle: "## Lista de Tablas"
 figPrefix:
   - "Figura"
   - "Figuras"
@@ -38,7 +40,7 @@ secPrefix:
     
     \vspace{3cm}
     
-    \includegraphics[width=16cm]{logo_utp.png}
+    \includegraphics[width=12cm]{logo_utp.png}
     
     \vspace{3cm}
     
@@ -148,10 +150,14 @@ This work presents the development of an optimization model for co-product plann
 
 \newpage
 
+\phantomsection
+\addcontentsline{toc}{subsection}{Lista de Figuras}
 \listoffigures
 
 \newpage
 
+\phantomsection
+\addcontentsline{toc}{subsection}{Lista de Tablas}
 \listoftables
 
 \newpage
@@ -471,7 +477,7 @@ De los 478 resultados, solo 13 papers abordan directamente la intersección entr
 La [@tbl:tabla_3] resume los trabajos más relevantes y su posicionamiento respecto a esta propuesta.
 
 | Autor(es) | Técnica | Objetivo | Incertidumbre | Aplicación |
-|-----------|---------|----------|---------------|------------|
+|:--------------------|:----------------|:----------------|:-------------|:-------------------|
 | Solano-Blanco et al. [-@SolanoBlanco2022] | MILP Estoc. | Planif. integrada | Estoc. 2 etapas | Avícola (Col.) |
 | Tahraoui et al. [-@Tahraoui2025] | MILP (CPLEX) | Planif. operativa | Demanda fluct. | Avícola (multi-prod.) |
 | Yazdekhasti et al. [-@Yazdekhasti2021] | MILP Multi-modal | SC estocástica | Estoc. (demanda) | Avícola (Miss.) |
@@ -539,7 +545,7 @@ El modelo propuesto se formula como un problema de **Programación Lineal Entera
 - $u_{pt\omega}$: Demanda no satisfecha del coproducto $p$ en $t$, escenario $\omega$
 
 | Perfil | Formas ($n_p$) | $n_t$ (v1 / v2) | $n_\omega$ | Vars. 1ª etapa | Vars. 2ª etapa | Total variables | Restricciones |
-|--------|:--------------:|:---------------:|:----------:|:--------------:|:--------------:|:---------------:|:-------------:|
+|:---------|:-------------:|:-------------:|:--------:|:-------------:|:---------------:|:---------------:|:---------------:|
 | Small | 6 (5 piezas) | 12 / 12 | 20 | 96 | 4,320 | 4,416 | 5,988 |
 | Medium | 6 (5 piezas) | 12 / 18 | 50 | 96 / 144 | 10,800 / 16,200 | 10,896 / 16,344 | 14,628 / 21,942 |
 | Large | 8 (6 piezas) | 24 / 24 | 100 | 240 | 57,600 | 57,840 | 77,376 |
@@ -662,7 +668,7 @@ En este ejemplo, la línea se activa en los periodos 1, 2, 4 y 6. Nótese la **c
 ![Estructura del cromosoma como par de vectores. El vector superior (binario) codifica las decisiones de setup y el inferior (entero) las cantidades de producción. Los genes son posicionalmente correspondientes: el gen $q_t$ es coherente con $y_t$.](figuras/mermaid_fig_5.png){#fig:fig_5 width=90% short-caption="Estructura del cromosoma como par de vectores"}
 
 
-![Representación visual del cromosoma. Las celdas activas ($y_t = 1$) se destacan con fondo cian para el vector de setup y verde para el vector de cantidad Periodos inactivos ($y_t = 0$, $q_t = 0$) se muestran en gris. La correspondencia posicional garantiza la consistencia: si $y_t = 0$, necesariamente $q_t = 0$; si $y_t = 1$, entonces $Q^{min} \leq q_t \leq Q^{max}$.](figuras/fig_chromosome_representation.png){width=85% #fig:fig_5b short-caption="Representación visual del cromosoma"}
+![Representación visual del cromosoma. Las celdas activas ($y_t = 1$) se destacan con fondo cian para el vector de setup y verde para el vector de cantidad. Periodos inactivos ($y_t = 0$, $q_t = 0$) se muestran en gris. La correspondencia posicional garantiza la consistencia: si $y_t = 0$, necesariamente $q_t = 0$; si $y_t = 1$, entonces $Q^{min} \leq q_t \leq Q^{max}$.](figuras/fig_chromosome_representation.png){width=85% #fig:fig_5b short-caption="Representación visual del cromosoma"}
 
 
 **Tamaño del espacio de búsqueda.** El espacio de soluciones factibles $\mathcal{S}$ tiene cardinalidad:
@@ -706,8 +712,8 @@ El SA utiliza una selección probabilística entre las tres opciones en cada ite
 
 Este mecanismo permite al SA alternar entre movimientos exploratorios (cambiar estructura) y explotatorios (refinar cantidades) de manera adaptativa.
 
-| | $t=1$ | $t=2$ | $t=3$ | $t=4$ | $t=5$ | $t=6$ | Acción |
-|:--|:---:|:---:|:---:|:---:|:---:|:---:|:--|
+| Vector / operación | $t=1$ | $t=2$ | $t=3$ | $t=4$ | $t=5$ | $t=6$ | Acción |
+|:-------------------|:---:|:---:|:---:|:---:|:---:|:---:|:--------------------|
 | $\mathbf{y}$ Original | 1 | 1 | 0 | 1 | 0 | 1 | — |
 | $\mathbf{q}$ Original | 750 | 420 | 0 | 1000 | 0 | 300 | — |
 | $\mathbf{y}'$ Toggle ($t_1=3$) | 1 | 1 | **1** | 1 | 0 | 1 | Activar $t=3$ |
@@ -716,7 +722,7 @@ Este mecanismo permite al SA alternar entre movimientos exploratorios (cambiar e
 
 : Ejemplo de aplicación de operadores de vecindad sobre un cromosoma con $n_t = 6$ {#tbl:tabla_5b}
 
-![Representación visual de los tres operadores de vecindad. El operador toggle ($N_{toggle}$) modifica la estructura de periodos activos invirtiendo bits del vector de setup. El operador de cantidad ($N_{quantity}$) perturba las cantidades de producción con ruido gaussiano. El operador mixto ($N_{mixta}$) selecciona probabilísticamente entre ambos, logrando un balance entre exploración y explotación.](figuras/fig_neighborhood_operators.png){width=90% #fig:fig_5c short-caption="Representación visual de los tres operadores de vecindad"}
+![Representación visual de los tres operadores de vecindad. El operador toggle ($N_{toggle}$) modifica la estructura de periodos activos invirtiendo bits del vector de setup. El operador de cantidad ($N_{quantity}$) perturba las cantidades de producción con ruido gaussiano. El operador mixto ($N_{mixta}$) selecciona probabilísticamente entre ambos, logrando un balance entre exploración y explotación.](figuras/fig_neighborhood_operators.png){width=95% #fig:fig_5c short-caption="Representación visual de los tres operadores de vecindad"}
 
 
 ### 6.3. Operadores Genéticos
@@ -773,7 +779,7 @@ Este mecanismo garantiza que **todo cromosoma generado durante la búsqueda es f
 La eficacia de una metaheurística depende crucialmente del **balance entre exploración** (diversificación: visitar regiones nuevas del espacio de búsqueda) y **explotación** (intensificación: refinar soluciones prometedoras en la vecindad de un óptimo local). La [@tbl:tabla_5d] resume cómo cada mecanismo y algoritmo contribuye a este balance.
 
 | Mecanismo | Tipo | Algoritmos | Efecto en el espacio de búsqueda |
-|:----------|:----:|:----------:|:---------------------------------|
+|:-----------------------|:------------------:|:----------:|:-----------------------------------|
 | Toggle de setup ($N_{toggle}$) | Exploración | SA, GA-SA | Modifica estructura de periodos activos; saltos largos |
 | Perturbación de cantidad ($N_{quantity}$) | Explotación | SA, GA-SA | Ajusta finamente cantidades; movimientos cortos |
 | Cruce de dos puntos | Exploración | GA, GA-SA | Recombina segmentos de soluciones diversas |
@@ -781,7 +787,7 @@ La eficacia de una metaheurística depende crucialmente del **balance entre expl
 | Selección por torneo | Explotación | GA, GA-SA | Presiona hacia soluciones de alta calidad |
 | Elitismo (top-$e$) | Explotación | GA, GA-SA | Preserva las mejores soluciones entre generaciones |
 | Criterio de Metropolis | Balance | SA, GA-SA | Acepta peores soluciones con $P = e^{\Delta/T}$ |
-| Enfriamiento geométrico | Exploración→Explotación | SA | Transición gradual de exploración a explotación |
+| Enfriamiento geométrico | Exploración → explotación | SA | Transición gradual de exploración a explotación |
 | Reheating adaptativo | Exploración | SA | Reactiva exploración ante estancamiento |
 | Mutación diferencial ($F \cdot (x_{r1} - x_{r2})$) | Exploración dirigida | DE | Utiliza diferencias poblacionales como dirección de búsqueda |
 | Selección greedy (trial vs. target) | Explotación | DE | Solo acepta mejoras; presión selectiva fuerte |
@@ -796,7 +802,7 @@ La **combinación de estos mecanismos** es lo que confiere a cada algoritmo su p
 *   **DE (§6.9):** Exploración dirigida mediante vectores de diferencia, combinada con explotación fuerte por selección greedy (el trial solo sobrevive si supera al target).
 *   **GA-SA (§6.10):** Balance óptimo — la exploración global del GA se complementa con la explotación local del SA aplicado periódicamente a los mejores individuos ([@fig:fig_17] confirma que GA-SA mantiene mayor diversidad que GA puro).
 
-![Posicionamiento de los cuatro algoritmos en el espectro exploración–explotación. SA se ubica hacia la exploración (alta temperatura inicial) con transición gradual a explotación (enfriamiento). GA prioriza diversificación mediante población y operadores genéticos. DE combina exploración dirigida con selección greedy. GA-SA logra el balance óptimo al complementar la exploración global del GA con la explotación local del SA.](figuras/fig_exploration_exploitation.png){width=90% #fig:fig_5d short-caption="Posicionamiento de los cuatro algoritmos en el espectro exploración–explotación"}
+![Posicionamiento de los cuatro algoritmos en el espectro exploración–explotación. SA se ubica hacia la exploración (alta temperatura inicial) con transición gradual a explotación (enfriamiento). GA prioriza diversificación mediante población y operadores genéticos. DE combina exploración dirigida con selección greedy. GA-SA logra el balance óptimo al complementar la exploración global del GA con la explotación local del SA.](figuras/fig_exploration_exploitation.png){width=95% #fig:fig_5d short-caption="Posicionamiento algorítmico en el espectro exploración–explotación"}
 
 
 ### 6.6. Decodificador Greedy
@@ -819,7 +825,7 @@ El GA opera sobre una población de $N$ individuos, cada uno codificado como $(\
 *   **Elitismo:** Los $e$ mejores individuos pasan directamente a la siguiente generación.
 *   **Criterio de parada:** Estancamiento (sin mejora durante $s$ generaciones consecutivas).
 
-![Diagrama de flujo del Algoritmo Genético (GA) con operadores de cruce de dos puntos, mutación mixta y elitismo.](figuras/mermaid_fig_6.png){#fig:fig_6 width=70%}
+![Diagrama de flujo del Algoritmo Genético (GA) con operadores de cruce de dos puntos, mutación mixta y elitismo.](figuras/mermaid_fig_6.png){#fig:fig_6 width=65% short-caption="Diagrama de flujo del Algoritmo Genético (GA)"}
 
 
 ### 6.8. Recocido Simulado (SA)
@@ -832,7 +838,7 @@ El SA utiliza un esquema de enfriamiento geométrico con *reheating* adaptativo:
 *   **Criterio de Metropolis:** Acepta una solución peor $s'$ con probabilidad $\exp(\Delta / T)$ donde $\Delta = f(s') - f(s)$.
 *   **Reheating:** Cuando se estanca por $r$ iteraciones sin mejora, la temperatura se multiplica por un factor $> 1$ para reactivar la exploración.
 
-![Diagrama de flujo del Recocido Simulado (SA) con enfriamiento geométrico, vecindarios mixtos y reheating adaptativo.](figuras/mermaid_fig_7.png){#fig:fig_7 width=70%}
+![Diagrama de flujo del Recocido Simulado (SA) con enfriamiento geométrico, vecindarios mixtos y reheating adaptativo.](figuras/mermaid_fig_7.png){#fig:fig_7 width=65% short-caption="Diagrama de flujo del Recocido Simulado (SA)"}
 
 
 ### 6.9. Evolución Diferencial (DE)
@@ -844,7 +850,7 @@ El DE opera sobre una población de vectores continuos en $[0, 1]^{2n_t}$ que se
 *   **Cruce binomial:** Cada componente del vector trial se toma del mutante con probabilidad $CR$ o del target con $1-CR$.
 *   **Selección greedy:** El trial reemplaza al target solo si tiene mejor fitness.
 
-![Diagrama de flujo de la Evolución Diferencial (DE) con estrategia DE/best/1/bin y codificación continua discretizada.](figuras/mermaid_fig_8.png){#fig:fig_8 width=70%}
+![Diagrama de flujo de la Evolución Diferencial (DE) con estrategia DE/best/1/bin y codificación continua discretizada.](figuras/mermaid_fig_8.png){#fig:fig_8 width=65% short-caption="Diagrama de flujo de la Evolución Diferencial (DE)"}
 
 
 ### 6.10. Algoritmo Híbrido GA-SA
@@ -854,7 +860,7 @@ El GA-SA es un **algoritmo memético** que combina la exploración global del GA
 *   **Fase GA (global):** Idéntica al GA estándar (selección, cruce, mutación, elitismo).
 *   **Fase SA (local):** Cada $f_{LS}$ generaciones, se aplica un SA corto (pocas iteraciones, temperatura baja) a los $k$ mejores individuos de la población, mejorando localmente las mejores soluciones encontradas.
 
-![Diagrama de flujo del algoritmo híbrido GA-SA. La búsqueda local SA se activa periódicamente sobre los mejores individuos de la población.](figuras/mermaid_fig_9.png){#fig:fig_9 width=70% short-caption="Diagrama de flujo del algoritmo híbrido GA-SA"}
+![Diagrama de flujo del algoritmo híbrido GA-SA. La búsqueda local SA se activa periódicamente sobre los mejores individuos de la población.](figuras/mermaid_fig_9.png){#fig:fig_9 width=65% short-caption="Diagrama de flujo del algoritmo híbrido GA-SA"}
 
 
 ### 6.11. Calibración de Hiperparámetros (Optuna/TPE)
@@ -889,7 +895,7 @@ Los hiperparámetros de cada metaheurística se calibraron mediante **Optuna** c
 
 : Hiperparámetros calibrados por algoritmo (resultado de Optuna/TPE) {#tbl:tabla_5e}
 
-![Evolución del mejor fitness durante la calibración con Optuna/TPE para cada algoritmo. GA-SA alcanza la convergencia más rápida, seguida por DE, GA y SA.](figuras/tuning_evolution_comparison.png){width=80% #fig:fig_10 short-caption="Evolución del mejor fitness durante la calibración con Optuna/TPE para cada algoritmo"}
+![Evolución del mejor fitness durante la calibración con Optuna/TPE para cada algoritmo. GA-SA alcanza la convergencia más rápida, seguida por DE, GA y SA.](figuras/tuning_evolution_comparison.png){width=82% #fig:fig_10 short-caption="Evolución del mejor fitness durante la calibración (Optuna/TPE)"}
 
 
 ---
@@ -914,7 +920,7 @@ Cada ejecución tiene un límite de tiempo de 300 segundos. Los experimentos se 
 ### 7.2. Perfiles de Instancias
 
 | Perfil | Formas ($n_p$) | $n_t$ (v1 / v2) | $n_\omega$ | $[Q^{min}, Q^{max}]$ (v1 / v2) | Seeds (v1 / v2) | Descripción |
-|--------|:--------------:|:---------------:|:----------:|:------------------------------:|:---------------:|-------------|
+|:----------|:--------------:|:---------------:|:----------:|:------------------------------:|:---------------:|:-----------------|
 | Small | 6 (5 piezas) | 12 / 12 | 20 | $[500, 5{,}000]$ / $[2{,}000, 10{,}000]$ | 42, 123, 456 / 201–210 | Validación contra CBC óptimo |
 | Medium | 6 (5 piezas) | 12 / 18 | 50 | $[500, 5{,}000]$ / $[2{,}000, 10{,}000]$ | 42, 123, 456 / 201–210 | Escala táctica intermedia |
 | Large | 8 (6 piezas) | 24 / 24 | 100 | $[1{,}000, 10{,}000]$ / $[2{,}400, 12{,}000]$ | 42, 123, 456 / 201–210 | Escala operativa multi-semana |
@@ -942,15 +948,15 @@ El híbrido **GA-SA obtiene el mejor rendimiento promedio**, seguido por DE, GA 
 ![Frente de Pareto calidad ($Z$) vs. tiempo computacional. GA-SA ofrece el mejor compromiso calidad-velocidad.](figuras/pareto_quality_time.png){width=80% #fig:fig_12 short-caption="Frente de Pareto calidad vs. tiempo computacional"}
 
 
-![Comparación del nivel de servicio (% de demanda satisfecha) por algoritmo.](figuras/service_level_comparison.png){width=80% #fig:fig_13}
+![Comparación del nivel de servicio (% de demanda satisfecha) por algoritmo.](figuras/service_level_comparison.png){width=80% #fig:fig_13 short-caption="Comparación del nivel de servicio por algoritmo"}
 
 
 ### 7.4. Validación de Hipótesis (campaña v1)
 
 | Hipótesis | Descripción | Test | Estadístico | p-valor | Veredicto |
-|:---------:|-------------|------|:-----------:|:-------:|:---------:|
+|:-----------:|:----------------------------|:-------------|:-------------:|:----------:|:--------------------------:|
 | **H1** | Mejora $\geq 5\%$ vs baseline (promedio por instancia) | Wilcoxon one-sided | 0.0 | 1.000 | **NO SOPORTADA** |
-| **H2** | GA-SA gap $\leq 2\%$ vs mejor MH y tiempo $\leq 50\%$ de CBC (promedio por instancia) | Wilcoxon one-sided | 0.0 | $1.95\times 10^{-3}$ | **PARCIALMENTE SOPORTADA** |
+| **H2** | GA-SA gap $\leq 2\%$ vs mejor MH y tiempo $\leq 50\%$ de CBC (promedio por instancia) | Wilcoxon one-sided | 0.0 | $1.95\times 10^{-3}$ | **PARCIAL** (calidad) |
 | **H3** | Reducción inventario promedio $\geq 15\%$ (endpoint primario, por instancia) | Wilcoxon one-sided | 24.0 | 0.455 | **NO SOPORTADA** |
 
 : Veredicto de hipótesis de investigación — campaña v1 {#tbl:tabla_8}
@@ -985,9 +991,11 @@ Los resultados por tamaño de instancia:
 
 : Gap frente al óptimo certificado por algoritmo y tamaño — campaña v2 {#tbl:tabla_v2}
 
-![Contraste estructural entre regímenes económicos: gap medio frente al óptimo certificado por CBC para el baseline proporcional y el híbrido GA-SA en la campaña diagnóstica (v1, izquierda) y en la campaña confirmatoria (v2, derecha).](figuras/regimes_comparison.png){width=100% #fig:fig_regimes short-caption="Contraste de gaps frente al óptimo entre los regímenes v1 y v2"}
+![Contraste estructural entre regímenes económicos: gap medio frente al óptimo certificado por CBC para el baseline proporcional y el híbrido GA-SA en la campaña diagnóstica (v1, izquierda) y en la campaña confirmatoria (v2, derecha).](figuras/regimes_comparison.png){width=95% #fig:fig_regimes short-caption="Contraste de gaps frente al óptimo entre los regímenes v1 y v2"}
 
 Tres lecturas se desprenden de la [@tbl:tabla_v2] y la [@fig:fig_regimes]. Primera, **el baseline se degrada con el tamaño del horizonte** (9.9% → 28.6%): cuanto más pesa la decisión de setup, más costoso es ignorarla. Segunda, con las cuatro metaheurísticas **re-calibradas para el régimen v2** (Optuna/TPE, 40 trials por algoritmo) y presupuesto igualado, **todas convergen a gaps de 4.6–5.9%**: la paridad es el resultado, no la excepción. Tercera, esa convergencia demuestra que el ranking observado con calibración asimétrica (donde SA quedaba último y luego, re-calibrado él solo, pasaba a primero) era un artefacto de la calibración — un hallazgo metodológico en sí mismo: **la elección del algoritmo importa menos que calibrarlo para el régimen correcto**.
+
+\FloatBarrier
 
 Los veredictos de hipótesis en el régimen v2 (unidad = instancia, $n=30$):
 
@@ -1001,7 +1009,7 @@ Los veredictos de hipótesis en el régimen v2 (unidad = instancia, $n=30$):
 
 La potencia alcanzada es 1.000 para H1 y H3 (bastarían 6 y 3 instancias, respectivamente, para 80% de potencia con los efectos observados). El componente de *tiempo* de H2 (tiempo $\leq 50\%$ del solver exacto) sigue sin cumplirse frente al umbral del 50%: la razón media por instancia es $4.70\times$ (frente a $52.5\times$ en v1), dominada por el estrato Small ($11.7\times$, donde CBC resuelve en $1.8$ s), mientras que en Medium es $1.63\times$ ($39.9$ s vs. $25.1$ s), en Large GA-SA ya resulta **más rápido que CBC** ($0.76\times$: $119.3$ s vs. $159.4$ s) y en tiempo medio global agregado ambos se equilibran ($0.97\times$: $60.0$ s vs. $62.1$ s). Además, el análisis *anytime* ([@fig:fig_anytime_v2]) muestra que la mediana de DE alcanza el 99% de la mejor solución conocida en 1.6 s (Small), 4.0 s (Medium) y 17.4 s (Large, en el 47% de las corridas; 100% alcanzan el 95% en 8.4 s) — y GA-SA en 2.5 s, 11.1 s y 54.3 s — **mucho antes de que CBC complete la certificación del óptimo en Medium y Large** ($25.1$ s y $159.4$ s en promedio).
 
-![Curvas anytime de la campaña v2: calidad best-so-far (relativa al mejor $Z$ conocido de cada instancia) frente al tiempo de pared, promediada sobre corridas. DE converge más rápido y alcanza la mayor calidad media en Medium y Large; las cuatro estrategias convergen a niveles finales muy próximos y SA arranca más tarde por sus reinicios encadenados.](figuras/anytime_curves_v2.png){width=100% #fig:fig_anytime_v2 short-caption="Curvas anytime de la campaña v2"}
+![Curvas anytime de la campaña v2: calidad best-so-far (relativa al mejor $Z$ conocido de cada instancia) frente al tiempo de pared, promediada sobre corridas. DE converge más rápido y alcanza la mayor calidad media en Medium y Large; las cuatro estrategias convergen a niveles finales muy próximos y SA arranca más tarde por sus reinicios encadenados.](figuras/anytime_curves_v2.png){width=98% #fig:fig_anytime_v2 short-caption="Curvas anytime de la campaña v2"}
 
 La inferencia no paramétrica confirma la lectura: Friedman bloqueado por instancia rechaza la igualdad global ($p \leq 0.03$ por estrato) y el diagrama de diferencia crítica de Nemenyi ([@fig:fig_nemenyi]) sitúa a DE con el mejor rango promedio (1.77), con GA, SA y GA-SA estadísticamente empatados entre sí (2.73–2.77; $CD = 0.856$); SA es el mejor en el estrato Small y DE en Medium y Large.
 
@@ -1015,19 +1023,25 @@ En síntesis, la campaña v2 responde la pregunta que la v1 dejó abierta: **el 
 > valor es caracterizar el comportamiento algorítmico; los veredictos de
 > hipótesis y el ranking definitivo provienen de la campaña confirmatoria (§7.5).
 
-### 7.6. Performance Profiles
+### 7.6. Perfiles de Desempeño (Dolan-Moré)
 
-![Performance profile de Dolan-Moré. GA-SA y DE alcanzan las mejores soluciones con mayor frecuencia (curva más alta a la izquierda).](figuras/performance_profile.png){width=80% #fig:fig_14 short-caption="Performance profile de Dolan-Moré"}
+El perfil de desempeño en tiempo de Dolan-Moré ([@fig:fig_14]) evalúa la fracción acumulada de casos resueltos dentro de un factor $\tau$ respecto al método más rápido de cada instancia-semilla. En la campaña diagnóstica v1, SA domina en rapidez pura ($\rho(\tau)=1$ desde $\tau=1$ por operar sobre una trayectoria corta sin reinicios), mientras que GA, GA-SA y DE requieren múltiplos mayores de tiempo ($\tau \in [4, 20]$) a cambio de alcanzar los mayores niveles de beneficio esperado reportados en §7.3.
+
+![Perfil de desempeño en tiempo de Dolan-Moré. La curva superior corresponde a mayor eficiencia temporal por corrida; la lectura conjunta con §7.3 evidencia el compromiso entre rapidez de trayectoria única (SA) y calidad de solución poblacional (DE y GA-SA).](figuras/performance_profile.png){width=82% #fig:fig_14 short-caption="Perfil de desempeño de Dolan-Moré"}
 
 
-### 7.7. Convergence Profiles
+### 7.7. Perfiles de Convergencia
 
-![Perfiles de convergencia normalizados. GA-SA converge más rápido que GA y DE gracias a la búsqueda local periódica.](figuras/convergence_profiles.png){width=80% #fig:fig_15 short-caption="Perfiles de convergencia normalizados"}
+Los perfiles de convergencia normalizados sobre el número de evaluaciones de la función objetivo ([@fig:fig_15]) muestran que DE y SA concentran sus mejoras más pronunciadas en el tramo inicial del presupuesto, seguidos de cerca por el híbrido GA-SA, que supera la velocidad de ascenso del GA puro gracias a la intensificación periódica de búsqueda local.
+
+![Perfiles de convergencia normalizados (media y banda de $\pm 1$ desviación estándar). DE y SA presentan la pendiente inicial más pronunciada, mientras GA-SA acelera consistentemente la convergencia respecto a GA puro.](figuras/convergence_profiles.png){width=82% #fig:fig_15 short-caption="Perfiles de convergencia normalizados"}
 
 
 ### 7.8. Análisis de Escalabilidad
 
-![Escalabilidad empírica (gráfico log-log). Todas las metaheurísticas muestran crecimiento polinomial del tiempo con el tamaño de la instancia.](figuras/complexity_loglog_scaling.png){width=80% #fig:fig_16 short-caption="Escalabilidad empírica (gráfico log-log)"}
+El ajuste potencial $T \approx a \cdot n^k$ en escala doble logarítmica sobre la dimensión compuesta $n = n_p \cdot n_t \cdot n_\omega$ ([@fig:fig_16]) confirma un crecimiento empírico sub-cuadrático para las cuatro metaheurísticas ($k = 0.68$ en SA, $0.89$ en DE, $1.10$ en GA-SA y $1.28$ en GA), por debajo de la pendiente empírica observada en el solver exacto CBC ($k = 1.44$).
+
+![Escalabilidad empírica en escala log-log. Todas las metaheurísticas exhiben exponentes empíricos polinomiales moderados ($k \in [0.68, 1.28]$) frente al tamaño compuesto de la instancia.](figuras/complexity_loglog_scaling.png){width=82% #fig:fig_16 short-caption="Escalabilidad empírica en escala log-log"}
 
 
 ### 7.9. Análisis de Sensibilidad
@@ -1063,12 +1077,16 @@ Se realizó un análisis de sensibilidad perturbando tres parámetros clave en e
 
 ### 7.10. Análisis de Diversidad Poblacional
 
-![Perfiles de diversidad poblacional. GA-SA mantiene mayor diversidad que GA puro gracias al efecto disruptivo de la búsqueda local SA. DE muestra diversidad estable por su mecanismo de mutación diferencial.](figuras/diversity_profiles.png){width=80% #fig:fig_17 short-caption="Perfiles de diversidad poblacional"}
+El seguimiento generación a generación de la diversidad genotípica en los métodos poblacionales ([@fig:fig_17]) verifica que tanto GA ($\approx 0.30$) como GA-SA ($\approx 0.21$) sostienen una dispersión saludable durante las 200 generaciones, registrando $0\%$ de convergencia prematura frente al umbral crítico de $0.05$. En contraste, la estrategia voraz `DE/best/1/bin` concentra rápidamente la población alrededor del mejor vector conocido en las primeras 40 iteraciones.
+
+![Perfiles de diversidad poblacional promedio. GA y GA-SA preservan diversidad sostenida muy por encima del umbral de convergencia prematura ($0.05$), mientras que DE concentra su población rápidamente por el atractor `best/1/bin`.](figuras/diversity_profiles.png){width=82% #fig:fig_17 short-caption="Perfiles de diversidad poblacional"}
 
 
 ### 7.11. Análisis de Complejidad Computacional
 
-![Desglose del tiempo computacional por componente (cProfile). El decodificador greedy domina el tiempo de evaluación, seguido por los operadores genéticos. La calibración de temperatura en SA tiene un costo fijo significativo.](figuras/cprofile_component_breakdown.png){width=85% #fig:fig_18 short-caption="Desglose del tiempo computacional por componente (cProfile)"}
+El perfilado de CPU a nivel de función mediante `cProfile` ([@fig:fig_18]) demuestra que el decodificador greedy vectorizado de segunda etapa absorbe entre el $80.1\%$ y el $81.0\%$ del tiempo total de ejecución en las cuatro metaheurísticas, mientras que la sobrecarga propia de los operadores evolutivos, selección y búsqueda local es inferior al $1\%$. Esto confirma que el presupuesto de evaluaciones de fitness constituye la métrica invariante e imparcial para comparar los algoritmos (§7.5).
+
+![Desglose del tiempo computacional por componente (`cProfile`). El decodificador greedy de segunda etapa concentra cerca del 81% del tiempo de CPU en las cuatro metaheurísticas.](figuras/cprofile_component_breakdown.png){width=82% #fig:fig_18 short-caption="Desglose del tiempo computacional por componente (cProfile)"}
 
 
 ### 7.12. Discusión
@@ -1085,20 +1103,23 @@ La validación de robustez confirmó que la mejor solución GA-SA es factible ba
 
 ### 7.13. Síntesis Gráfica de Resultados
 
-![Beneficio esperado $Z$ por algoritmo y tamaño de instancia. El gradiente de color permite identificar que las diferencias entre algoritmos son marginales dentro de cada tamaño, mientras que el efecto del tamaño de instancia domina la variabilidad. Las instancias Large generan beneficios del orden de $10^9$ COP.](figuras/heatmap_z_by_algo_size.png){width=85% #fig:fig_19 short-caption="Beneficio esperado $Z$ por algoritmo y tamaño de instancia"}
+Las [@fig:fig_19] a [@fig:fig_23] consolidan visualmente el comportamiento diagnóstico de los cuatro algoritmos: la dominancia del efecto de escala sobre las diferencias inter-algorítmicas ([@fig:fig_19]), la distribución de brechas frente al óptimo exacto ([@fig:fig_20]), la jerarquía de sensibilidad económica dominada por precios ([@fig:fig_21]), la dinámica de convergencia temprana frente al horizonte completo de evaluaciones ([@fig:fig_22]) y el contraste entre umbrales a priori y resultados en el régimen saturado v1 que motivó la campaña confirmatoria v2 ([@fig:fig_23]).
+
+![Beneficio esperado $Z$ por algoritmo y tamaño de instancia. El gradiente de color permite identificar que las diferencias entre algoritmos son marginales dentro de cada tamaño, mientras que el efecto del tamaño de instancia domina la variabilidad. Las instancias Large generan beneficios del orden de $10^9$ COP.](figuras/heatmap_z_by_algo_size.png){width=82% #fig:fig_19 short-caption="Beneficio esperado $Z$ por algoritmo y tamaño de instancia"}
 
 
-![Distribución de gaps respecto al solver exacto CBC. GA-SA y DE concentran sus resultados en la misma zona central (mediana $\approx$ 3.43% y cola alta asociada a instancias Large), mientras SA exhibe mayor dispersión y peores colas de gap.](figuras/gap_distribution_by_algo.png){width=80% #fig:fig_20 short-caption="Distribución de gaps respecto al solver exacto CBC"}
+![Distribución de gaps respecto al solver exacto CBC. GA-SA y DE concentran sus resultados en la misma zona central (mediana $\approx$ 3.43% y cola alta asociada a instancias Large), mientras SA exhibe mayor dispersión y peores colas de gap.](figuras/gap_distribution_by_algo.png){width=95% #fig:fig_20 short-caption="Distribución de gaps respecto al solver exacto CBC"}
 
 
-![Diagrama tornado del análisis de sensibilidad. Los precios de venta son el parámetro dominante (±12.67% de impacto en $Z$ ante perturbaciones de ±10%), seguidos por los costos (±2.67%). La variabilidad de demanda tiene impacto negligible, indicando robustez operativa.](figuras/sensitivity_tornado.png){width=85% #fig:fig_21 short-caption="Diagrama tornado del análisis de sensibilidad"}
+![Diagrama tornado del análisis de sensibilidad. Los precios de venta son el parámetro dominante (±12.67% de impacto en $Z$ ante perturbaciones de ±10%), seguidos por los costos (±2.67%). La variabilidad de demanda tiene impacto negligible, indicando robustez operativa.](figuras/sensitivity_tornado.png){width=82% #fig:fig_21 short-caption="Diagrama tornado del análisis de sensibilidad"}
 
 
-![Curvas de convergencia promedio normalizadas. GA-SA y DE alcanzan convergencia rápida en las primeras 1,000 evaluaciones. La búsqueda local SA en GA-SA produce "escalones" de mejora periódicos (cada 9 generaciones), visibles como saltos discretos en la curva.](figuras/convergence_comparison.png){width=80% #fig:fig_22 short-caption="Curvas de convergencia promedio normalizadas"}
+![Curvas de convergencia promedio normalizadas (fase inicial de 0–2,500 evaluaciones a la izquierda y horizonte completo a la derecha). DE y GA-SA superan el 90% del rango de mejora dentro de las primeras 1,000 evaluaciones.](figuras/convergence_comparison.png){width=95% #fig:fig_22 short-caption="Curvas de convergencia promedio normalizadas"}
 
 
-![Comparación visual entre los umbrales definidos a priori y los resultados de la campaña v1. En este régimen, H2 (gap $\leq 2\%$ vs mejor MH) es la única hipótesis con soporte, y únicamente en su componente de calidad; en la campaña confirmatoria v2 (§7.5), H1 y H3 también se soportan. H1 permanece por debajo del umbral (0.59–1.10%). En H3, el endpoint primario (inventario promedio total) no alcanza significancia, y el endpoint de baja rotación se mantiene como exploratorio por n informativo bajo (3 instancias).](figuras/hypothesis_verdicts_visual.png){width=100% #fig:fig_23 short-caption="Comparación visual entre los umbrales definidos a priori y los resultados obtenidos"}
+![Comparación visual entre los umbrales definidos a priori y los resultados de la campaña v1. En este régimen, H2 (gap $\leq 2\%$ vs mejor MH) es la única hipótesis con soporte, y únicamente en su componente de calidad; en la campaña confirmatoria v2 (§7.5), H1 y H3 también se soportan con $p < 10^{-4}$ y potencia 1.000.](figuras/hypothesis_verdicts_visual.png){width=85% #fig:fig_23 short-caption="Umbrales a priori vs. resultados observados (campaña v1)"}
 
+\FloatBarrier
 
 ---
 
@@ -1174,7 +1195,7 @@ Los pseudocódigos detallados y diagramas de flujo de los cuatro algoritmos se p
 
 ### Anexo C: Resultados Detallados por Instancia
 
-Los resultados completos por instancia están disponibles en los archivos `experiments/results/comparison.csv` (campaña diagnóstica v1) y `experiments/results_v2/comparison.csv` (campaña confirmatoria v2) del repositorio público del proyecto: [https://github.com/DanAndCastRod/OBC](https://github.com/DanAndCastRod/OBC).
+Los resultados completos por instancia están disponibles en el repositorio público del proyecto (<https://github.com/DanAndCastRod/OBC>), dentro de los archivos `experiments/results/comparison.csv` (campaña diagnóstica v1) y `experiments/results_v2/comparison.csv` (campaña confirmatoria v2).
 
 ### Anexo D: Herramientas Tecnológicas
 

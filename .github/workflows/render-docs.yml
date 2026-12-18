@@ -10,6 +10,7 @@ on:
       - 'tesis/logo_utp.png'
       - 'tesis/header_mermaid.tex'
       - 'tesis/short-captions.lua'
+      - 'tesis/generar_tesis.py'
       - 'tesis/figuras/**'
       - '.github/workflows/render-docs.yml'
   workflow_dispatch:
@@ -63,25 +64,7 @@ jobs:
       # no se necesita mermaid-cli ni ningún filtro mermaid en CI.
       - name: Render tesis_coproductos.md (PDF)
         run: |
-          mkdir -p output
-          cd tesis
-          pandoc tesis_coproductos.md \
-            --pdf-engine=xelatex \
-            --filter=pandoc-crossref \
-            --lua-filter=short-captions.lua \
-            --citeproc \
-            --bibliography=referencias_coproductos.bib \
-            --csl=ieee.csl \
-            --resource-path=. \
-            --include-in-header=header_mermaid.tex \
-            -V geometry:margin=2.5cm \
-            -V fontsize=12pt \
-            -V documentclass=article \
-            -V lang=es \
-            -V mainfont="Liberation Serif" \
-            -V sansfont="Liberation Sans" \
-            -V monofont="Liberation Mono" \
-            -o ../output/tesis_coproductos.pdf
+          python3 tesis/generar_tesis.py
 
       - name: Upload PDFs as artifacts
         uses: actions/upload-artifact@v4
@@ -94,6 +77,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add output/*.pdf
+          git add output/tesis_coproductos.pdf tesis/tesis_coproductos.pdf
           git diff --staged --quiet || git commit -m "docs: render PDFs actualizados [skip ci]"
           git push

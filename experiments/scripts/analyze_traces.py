@@ -169,20 +169,16 @@ def plot_anytime_curves(df: pd.DataFrame, output_path: Path) -> None:
 
         ax.set_xscale("log")
         ax.set_ylim(0.55, 1.02)
-        ax.set_title(f"Instancias {size}", fontsize=10, color="#1a1a1a")
-        ax.set_xlabel("Tiempo de pared (s, escala log)", fontsize=9)
+        ax.set_title(f"Instancias {size.capitalize()}", fontsize=10.5, fontweight="bold", color="#1a1a1a")
+        ax.set_xlabel("Tiempo de pared (s, escala log)", fontsize=9.5)
         ax.grid(True, which="both", axis="both", alpha=0.25, lw=0.5)
-        ax.tick_params(labelsize=8, colors="#333333")
+        ax.tick_params(labelsize=8.5, colors="#333333")
         for spine in ("top", "right"):
             ax.spines[spine].set_visible(False)
 
-    axes[0].set_ylabel("Calidad relativa al mejor Z conocido", fontsize=9)
-    axes[0].legend(fontsize=8, frameon=False, loc="lower right")
-    fig.suptitle(
-        "Curvas anytime: calidad best-so-far vs tiempo (promedio sobre corridas)",
-        fontsize=11, color="#1a1a1a",
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    axes[0].set_ylabel("Calidad relativa al mejor Z conocido", fontsize=9.5)
+    axes[0].legend(fontsize=8.5, frameon=False, loc="lower right")
+    fig.tight_layout()
     fig.savefig(output_path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"Curvas anytime guardadas en: {output_path}")

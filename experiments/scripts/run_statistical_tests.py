@@ -911,11 +911,12 @@ def plot_cd_diagram(nemenyi: dict, output_path: Path) -> None:
         )
         y_bar -= 0.15
 
-    ax.set_title(
-        "Diagrama de diferencia crítica (Nemenyi, α=0.05) — rangos promedio de Z "
-        f"sobre {nemenyi['n_blocks']} instancias",
-        fontsize=9.5, color="#1a1a1a", pad=14,
-    )
+    if "tesis/figuras" not in output_path.as_posix():
+        ax.set_title(
+            "Diagrama de diferencia crítica (Nemenyi, α=0.05) — rangos promedio de Z "
+            f"sobre {nemenyi['n_blocks']} instancias",
+            fontsize=9.5, color="#1a1a1a", pad=14,
+        )
     fig.tight_layout()
     fig.savefig(output_path, bbox_inches="tight", facecolor="white")
     plt.close(fig)

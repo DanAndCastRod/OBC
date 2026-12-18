@@ -108,18 +108,41 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-% Header LaTeX para controlar tamaño de imágenes Mermaid
-% Limita TODAS las imágenes a max 75% del ancho de texto
+% Header LaTeX para control tipográfico de figuras, tablas e índices
+
+% 1. Escalado seguro: respeta el width=XX% declarado en cada figura del Markdown,
+%    acotando el ancho máximo a \textwidth y la altura a 0.72\textheight para
+%    impedir que figuras altas invadan el pie de página.
 \usepackage[export]{adjustbox}
 \let\oldincludegraphics\includegraphics
 \renewcommand{\includegraphics}[2][]{%
-  \oldincludegraphics[max width=0.75\textwidth,center,#1]{#2}%
+  \oldincludegraphics[max width=\textwidth,max height=0.72\textheight,center,#1]{#2}%
 }
 
-% Nombres en español coherentes con el texto (babel usa "Cuadro" e
-% "Índice de ..." por defecto). Se define aquí en LaTeX crudo porque
-% en header-includes del YAML el parser markdown mutila los comandos.
+% 2. Jerarquía tipográfica clara en pies de figura y títulos de tabla (incluye longtable)
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+
+% 3. Formato académico de Lista de Figuras y Lista de Tablas ("Figura 1. ..." / "Tabla 1. ...")
+\usepackage[titles]{tocloft}
+\renewcommand{\cftfigpresnum}{Figura~}
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{5.0em}
+\renewcommand{\cfttabpresnum}{Tabla~}
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{4.6em}
+
+% 4. Ubicación académica de flotantes (tbp) y barrera automática por capítulo:
+%    Evita el bug clásico de longtable + float [h] donde LaTeX subestima la
+%    altura ocupada por flotantes superiores y desborda el pie de página.
+\makeatletter
+\def\fps@figure{tbp}
+\makeatother
+\usepackage{placeins}
+\pretocmd{\subsection}{\FloatBarrier}{}{}
+
+% 5. Nombres en español coherentes con el texto (babel usa "Cuadro" e "Índice de..." por defecto)
 \addto\captionsspanish{%
+  \renewcommand{\figurename}{Figura}%
   \renewcommand{\tablename}{Tabla}%
   \renewcommand{\listtablename}{Lista de Tablas}%
   \renewcommand{\listfigurename}{Lista de Figuras}%
@@ -151,7 +174,7 @@
     
     \vspace{3cm}
     
-    \includegraphics[width=16cm]{logo_utp.png}
+    \includegraphics[width=12cm]{logo_utp.png}
     
     \vspace{3cm}
     
@@ -324,10 +347,14 @@ industry, stochastic lot-sizing
 
 \newpage
 
+\phantomsection
+\addcontentsline{toc}{subsection}{Lista de Figuras}
 \listoffigures
 
 \newpage
 
+\phantomsection
+\addcontentsline{toc}{subsection}{Lista de Tablas}
 \listoftables
 
 \newpage
@@ -1269,11 +1296,11 @@ La Tabla~\ref{tbl:tabla_3} resume los trabajos más relevantes y su
 posicionamiento respecto a esta propuesta.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1930}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1754}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2632}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2360}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1910}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1910}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1573}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2247}}@{}}
 \caption{\label{tbl:tabla_3}Resumen del estado del arte y brechas
 identificadas}\tabularnewline
 \toprule\noalign{}
@@ -1456,14 +1483,14 @@ Decisión}\label{conjuntos-paruxe1metros-y-variables-de-decisiuxf3n}
 \end{itemize}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0684}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1368}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1453}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1026}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1368}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1368}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1453}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1282}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0862}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1293}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1293}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0862}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1293}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1466}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1466}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1466}}@{}}
 \caption{\label{tbl:tabla_4}Conteo exacto de variables y restricciones
 del MILP por tamaño de instancia (v1 / v2)}\tabularnewline
 \toprule\noalign{}
@@ -1742,7 +1769,7 @@ producción. Los genes son posicionalmente correspondientes: el gen
 \includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{figuras/fig_chromosome_representation.png}
 \caption[Representación visual del cromosoma]{Representación visual del
 cromosoma. Las celdas activas (\(y_t = 1\)) se destacan con fondo cian
-para el vector de setup y verde para el vector de cantidad Periodos
+para el vector de setup y verde para el vector de cantidad. Periodos
 inactivos (\(y_t = 0\), \(q_t = 0\)) se muestran en gris. La
 correspondencia posicional garantiza la consistencia: si \(y_t = 0\),
 necesariamente \(q_t = 0\); si \(y_t = 1\), entonces
@@ -1822,18 +1849,19 @@ Este mecanismo permite al SA alternar entre movimientos exploratorios
 adaptativa.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0833}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1389}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0833}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2817}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0704}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2958}}@{}}
 \caption{\label{tbl:tabla_5b}Ejemplo de aplicación de operadores de
 vecindad sobre un cromosoma con \(n_t = 6\)}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
+Vector / operación
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
 \(t=1\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
@@ -1853,6 +1881,7 @@ Acción
 \endfirsthead
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
+Vector / operación
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
 \(t=1\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\centering
@@ -1884,7 +1913,7 @@ Activar \(t=3\) \\
 
 \begin{figure}
 \centering
-\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{figuras/fig_neighborhood_operators.png}
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{figuras/fig_neighborhood_operators.png}
 \caption[Representación visual de los tres operadores de
 vecindad]{Representación visual de los tres operadores de vecindad. El
 operador toggle (\(N_{toggle}\)) modifica la estructura de periodos
@@ -2005,10 +2034,10 @@ Tabla~\ref{tbl:tabla_5d} resume cómo cada mecanismo y algoritmo
 contribuye a este balance.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1746}}
-  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0952}}
-  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1905}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5397}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2609}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2174}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3913}}@{}}
 \caption{\label{tbl:tabla_5d}Clasificación de mecanismos según su
 contribución a exploración vs.~explotación}\tabularnewline
 \toprule\noalign{}
@@ -2051,7 +2080,7 @@ Elitismo (top-\(e\)) & Explotación & GA, GA-SA & Preserva las mejores
 soluciones entre generaciones \\
 Criterio de Metropolis & Balance & SA, GA-SA & Acepta peores soluciones
 con \(P = e^{\Delta/T}\) \\
-Enfriamiento geométrico & Exploración→Explotación & SA & Transición
+Enfriamiento geométrico & Exploración → explotación & SA & Transición
 gradual de exploración a explotación \\
 Reheating adaptativo & Exploración & SA & Reactiva exploración ante
 estancamiento \\
@@ -2090,8 +2119,8 @@ algoritmo su perfil de búsqueda característico:
 
 \begin{figure}
 \centering
-\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{figuras/fig_exploration_exploitation.png}
-\caption[Posicionamiento de los cuatro algoritmos en el espectro
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{figuras/fig_exploration_exploitation.png}
+\caption[Posicionamiento algorítmico en el espectro
 exploración--explotación]{Posicionamiento de los cuatro algoritmos en el
 espectro exploración--explotación. SA se ubica hacia la exploración
 (alta temperatura inicial) con transición gradual a explotación
@@ -2169,9 +2198,10 @@ variables mixtas (binarias + enteras):
 
 \begin{figure}
 \centering
-\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_6.png}
-\caption{Diagrama de flujo del Algoritmo Genético (GA) con operadores de
-cruce de dos puntos, mutación mixta y elitismo.}\label{fig:fig_6}
+\includegraphics[width=0.65\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_6.png}
+\caption[Diagrama de flujo del Algoritmo Genético (GA)]{Diagrama de
+flujo del Algoritmo Genético (GA) con operadores de cruce de dos puntos,
+mutación mixta y elitismo.}\label{fig:fig_6}
 \end{figure}
 
 \subsubsection{6.8. Recocido Simulado (SA)}\label{recocido-simulado-sa}
@@ -2203,9 +2233,10 @@ adaptativo:
 
 \begin{figure}
 \centering
-\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_7.png}
-\caption{Diagrama de flujo del Recocido Simulado (SA) con enfriamiento
-geométrico, vecindarios mixtos y reheating adaptativo.}\label{fig:fig_7}
+\includegraphics[width=0.65\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_7.png}
+\caption[Diagrama de flujo del Recocido Simulado (SA)]{Diagrama de flujo
+del Recocido Simulado (SA) con enfriamiento geométrico, vecindarios
+mixtos y reheating adaptativo.}\label{fig:fig_7}
 \end{figure}
 
 \subsubsection{6.9. Evolución Diferencial
@@ -2235,10 +2266,10 @@ El DE opera sobre una población de vectores continuos en
 
 \begin{figure}
 \centering
-\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_8.png}
-\caption{Diagrama de flujo de la Evolución Diferencial (DE) con
-estrategia DE/best/1/bin y codificación continua
-discretizada.}\label{fig:fig_8}
+\includegraphics[width=0.65\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_8.png}
+\caption[Diagrama de flujo de la Evolución Diferencial (DE)]{Diagrama de
+flujo de la Evolución Diferencial (DE) con estrategia DE/best/1/bin y
+codificación continua discretizada.}\label{fig:fig_8}
 \end{figure}
 
 \subsubsection{6.10. Algoritmo Híbrido
@@ -2261,7 +2292,7 @@ global del GA con la explotación local del SA {[}15{]}:
 
 \begin{figure}
 \centering
-\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_9.png}
+\includegraphics[width=0.65\linewidth,height=\textheight,keepaspectratio]{figuras/mermaid_fig_9.png}
 \caption[Diagrama de flujo del algoritmo híbrido GA-SA]{Diagrama de
 flujo del algoritmo híbrido GA-SA. La búsqueda local SA se activa
 periódicamente sobre los mejores individuos de la
@@ -2320,11 +2351,11 @@ Parámetro & GA & SA & DE & GA-SA \\
 
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/tuning_evolution_comparison.png}
-\caption[Evolución del mejor fitness durante la calibración con
-Optuna/TPE para cada algoritmo]{Evolución del mejor fitness durante la
-calibración con Optuna/TPE para cada algoritmo. GA-SA alcanza la
-convergencia más rápida, seguida por DE, GA y SA.}\label{fig:fig_10}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/tuning_evolution_comparison.png}
+\caption[Evolución del mejor fitness durante la calibración
+(Optuna/TPE)]{Evolución del mejor fitness durante la calibración con
+Optuna/TPE para cada algoritmo. GA-SA alcanza la convergencia más
+rápida, seguida por DE, GA y SA.}\label{fig:fig_10}
 \end{figure}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -2376,13 +2407,13 @@ ejecuciones para tolerancia a fallos.
 Instancias}\label{perfiles-de-instancias}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0696}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1391}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1478}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1043}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2783}}
-  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1478}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1130}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0894}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1301}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1382}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0976}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2602}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1382}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1463}}@{}}
 \caption{\label{tbl:tabla_6}Perfiles de instancias de prueba en las
 campañas diagnóstica (v1) y confirmatoria (v2)}\tabularnewline
 \toprule\noalign{}
@@ -2491,20 +2522,21 @@ compromiso calidad-velocidad.}\label{fig:fig_12}
 \begin{figure}
 \centering
 \includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/service_level_comparison.png}
-\caption{Comparación del nivel de servicio (\% de demanda satisfecha)
-por algoritmo.}\label{fig:fig_13}
+\caption[Comparación del nivel de servicio por algoritmo]{Comparación
+del nivel de servicio (\% de demanda satisfecha) por
+algoritmo.}\label{fig:fig_13}
 \end{figure}
 
 \subsubsection{7.4. Validación de Hipótesis (campaña
 v1)}\label{validaciuxf3n-de-hipuxf3tesis-campauxf1a-v1}
 
 \begin{longtable}[]{@{}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1746}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2063}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0952}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2063}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1746}}@{}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1171}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2613}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1261}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1351}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1081}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2523}}@{}}
 \caption{\label{tbl:tabla_8}Veredicto de hipótesis de investigación ---
 campaña v1}\tabularnewline
 \toprule\noalign{}
@@ -2545,7 +2577,7 @@ Veredicto
 Wilcoxon one-sided & 0.0 & 1.000 & \textbf{NO SOPORTADA} \\
 \textbf{H2} & GA-SA gap \(\leq 2\%\) vs mejor MH y tiempo \(\leq 50\%\)
 de CBC (promedio por instancia) & Wilcoxon one-sided & 0.0 &
-\(1.95\times 10^{-3}\) & \textbf{PARCIALMENTE SOPORTADA} \\
+\(1.95\times 10^{-3}\) & \textbf{PARCIAL} (calidad) \\
 \textbf{H3} & Reducción inventario promedio \(\geq 15\%\) (endpoint
 primario, por instancia) & Wilcoxon one-sided & 24.0 & 0.455 &
 \textbf{NO SOPORTADA} \\
@@ -2653,7 +2685,7 @@ Large & 28.55\% & 5.59\% & 5.80\% & \textbf{5.05\%} & 5.91\% \\
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figuras/regimes_comparison.png}
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{figuras/regimes_comparison.png}
 \caption[Contraste de gaps frente al óptimo entre los regímenes v1 y
 v2]{Contraste estructural entre regímenes económicos: gap medio frente
 al óptimo certificado por CBC para el baseline proporcional y el híbrido
@@ -2673,6 +2705,8 @@ calibración asimétrica (donde SA quedaba último y luego, re-calibrado él
 solo, pasaba a primero) era un artefacto de la calibración --- un
 hallazgo metodológico en sí mismo: \textbf{la elección del algoritmo
 importa menos que calibrarlo para el régimen correcto}.
+
+\FloatBarrier
 
 Los veredictos de hipótesis en el régimen v2 (unidad = instancia,
 \(n=30\)):
@@ -2748,7 +2782,7 @@ promedio).
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figuras/anytime_curves_v2.png}
+\includegraphics[width=0.98\linewidth,height=\textheight,keepaspectratio]{figuras/anytime_curves_v2.png}
 \caption[Curvas anytime de la campaña v2]{Curvas anytime de la campaña
 v2: calidad best-so-far (relativa al mejor \(Z\) conocido de cada
 instancia) frente al tiempo de pared, promediada sobre corridas. DE
@@ -2794,36 +2828,65 @@ comportamiento algorítmico; los veredictos de hipótesis y el ranking
 definitivo provienen de la campaña confirmatoria (§7.5).
 \end{quote}
 
-\subsubsection{7.6. Performance Profiles}\label{performance-profiles}
+\subsubsection{7.6. Perfiles de Desempeño
+(Dolan-Moré)}\label{perfiles-de-desempeuxf1o-dolan-moruxe9}
+
+El perfil de desempeño en tiempo de Dolan-Moré (Figura~\ref{fig:fig_14})
+evalúa la fracción acumulada de casos resueltos dentro de un factor
+\(\tau\) respecto al método más rápido de cada instancia-semilla. En la
+campaña diagnóstica v1, SA domina en rapidez pura (\(\rho(\tau)=1\)
+desde \(\tau=1\) por operar sobre una trayectoria corta sin reinicios),
+mientras que GA, GA-SA y DE requieren múltiplos mayores de tiempo
+(\(\tau \in [4, 20]\)) a cambio de alcanzar los mayores niveles de
+beneficio esperado reportados en §7.3.
 
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/performance_profile.png}
-\caption[Performance profile de Dolan-Moré]{Performance profile de
-Dolan-Moré. GA-SA y DE alcanzan las mejores soluciones con mayor
-frecuencia (curva más alta a la izquierda).}\label{fig:fig_14}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/performance_profile.png}
+\caption[Perfil de desempeño de Dolan-Moré]{Perfil de desempeño en
+tiempo de Dolan-Moré. La curva superior corresponde a mayor eficiencia
+temporal por corrida; la lectura conjunta con §7.3 evidencia el
+compromiso entre rapidez de trayectoria única (SA) y calidad de solución
+poblacional (DE y GA-SA).}\label{fig:fig_14}
 \end{figure}
 
-\subsubsection{7.7. Convergence Profiles}\label{convergence-profiles}
+\subsubsection{7.7. Perfiles de
+Convergencia}\label{perfiles-de-convergencia}
+
+Los perfiles de convergencia normalizados sobre el número de
+evaluaciones de la función objetivo (Figura~\ref{fig:fig_15}) muestran
+que DE y SA concentran sus mejoras más pronunciadas en el tramo inicial
+del presupuesto, seguidos de cerca por el híbrido GA-SA, que supera la
+velocidad de ascenso del GA puro gracias a la intensificación periódica
+de búsqueda local.
 
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/convergence_profiles.png}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/convergence_profiles.png}
 \caption[Perfiles de convergencia normalizados]{Perfiles de convergencia
-normalizados. GA-SA converge más rápido que GA y DE gracias a la
-búsqueda local periódica.}\label{fig:fig_15}
+normalizados (media y banda de \(\pm 1\) desviación estándar). DE y SA
+presentan la pendiente inicial más pronunciada, mientras GA-SA acelera
+consistentemente la convergencia respecto a GA puro.}\label{fig:fig_15}
 \end{figure}
 
 \subsubsection{7.8. Análisis de
 Escalabilidad}\label{anuxe1lisis-de-escalabilidad}
 
+El ajuste potencial \(T \approx a \cdot n^k\) en escala doble
+logarítmica sobre la dimensión compuesta
+\(n = n_p \cdot n_t \cdot n_\omega\) (Figura~\ref{fig:fig_16}) confirma
+un crecimiento empírico sub-cuadrático para las cuatro metaheurísticas
+(\(k = 0.68\) en SA, \(0.89\) en DE, \(1.10\) en GA-SA y \(1.28\) en
+GA), por debajo de la pendiente empírica observada en el solver exacto
+CBC (\(k = 1.44\)).
+
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/complexity_loglog_scaling.png}
-\caption[Escalabilidad empírica (gráfico log-log)]{Escalabilidad
-empírica (gráfico log-log). Todas las metaheurísticas muestran
-crecimiento polinomial del tiempo con el tamaño de la
-instancia.}\label{fig:fig_16}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/complexity_loglog_scaling.png}
+\caption[Escalabilidad empírica en escala log-log]{Escalabilidad
+empírica en escala log-log. Todas las metaheurísticas exhiben exponentes
+empíricos polinomiales moderados (\(k \in [0.68, 1.28]\)) frente al
+tamaño compuesto de la instancia.}\label{fig:fig_16}
 \end{figure}
 
 \subsubsection{7.9. Análisis de
@@ -2925,26 +2988,45 @@ propiedades estructurales del modelo, no de una instancia particular.
 \subsubsection{7.10. Análisis de Diversidad
 Poblacional}\label{anuxe1lisis-de-diversidad-poblacional}
 
+El seguimiento generación a generación de la diversidad genotípica en
+los métodos poblacionales (Figura~\ref{fig:fig_17}) verifica que tanto
+GA (\(\approx 0.30\)) como GA-SA (\(\approx 0.21\)) sostienen una
+dispersión saludable durante las 200 generaciones, registrando \(0\%\)
+de convergencia prematura frente al umbral crítico de \(0.05\). En
+contraste, la estrategia voraz \texttt{DE/best/1/bin} concentra
+rápidamente la población alrededor del mejor vector conocido en las
+primeras 40 iteraciones.
+
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/diversity_profiles.png}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/diversity_profiles.png}
 \caption[Perfiles de diversidad poblacional]{Perfiles de diversidad
-poblacional. GA-SA mantiene mayor diversidad que GA puro gracias al
-efecto disruptivo de la búsqueda local SA. DE muestra diversidad estable
-por su mecanismo de mutación diferencial.}\label{fig:fig_17}
+poblacional promedio. GA y GA-SA preservan diversidad sostenida muy por
+encima del umbral de convergencia prematura (\(0.05\)), mientras que DE
+concentra su población rápidamente por el atractor
+\texttt{best/1/bin}.}\label{fig:fig_17}
 \end{figure}
 
 \subsubsection{7.11. Análisis de Complejidad
 Computacional}\label{anuxe1lisis-de-complejidad-computacional}
 
+El perfilado de CPU a nivel de función mediante \texttt{cProfile}
+(Figura~\ref{fig:fig_18}) demuestra que el decodificador greedy
+vectorizado de segunda etapa absorbe entre el \(80.1\%\) y el \(81.0\%\)
+del tiempo total de ejecución en las cuatro metaheurísticas, mientras
+que la sobrecarga propia de los operadores evolutivos, selección y
+búsqueda local es inferior al \(1\%\). Esto confirma que el presupuesto
+de evaluaciones de fitness constituye la métrica invariante e imparcial
+para comparar los algoritmos (§7.5).
+
 \begin{figure}
 \centering
-\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{figuras/cprofile_component_breakdown.png}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/cprofile_component_breakdown.png}
 \caption[Desglose del tiempo computacional por componente
-(cProfile)]{Desglose del tiempo computacional por componente (cProfile).
-El decodificador greedy domina el tiempo de evaluación, seguido por los
-operadores genéticos. La calibración de temperatura en SA tiene un costo
-fijo significativo.}\label{fig:fig_18}
+(cProfile)]{Desglose del tiempo computacional por componente
+(\texttt{cProfile}). El decodificador greedy de segunda etapa concentra
+cerca del 81\% del tiempo de CPU en las cuatro
+metaheurísticas.}\label{fig:fig_18}
 \end{figure}
 
 \subsubsection{7.12. Discusión}\label{discusiuxf3n}
@@ -3003,9 +3085,20 @@ máximo de 0.04\% en \(Z\).
 \subsubsection{7.13. Síntesis Gráfica de
 Resultados}\label{suxedntesis-gruxe1fica-de-resultados}
 
+Las Figura~\ref{fig:fig_19} a Figura~\ref{fig:fig_23} consolidan
+visualmente el comportamiento diagnóstico de los cuatro algoritmos: la
+dominancia del efecto de escala sobre las diferencias inter-algorítmicas
+(Figura~\ref{fig:fig_19}), la distribución de brechas frente al óptimo
+exacto (Figura~\ref{fig:fig_20}), la jerarquía de sensibilidad económica
+dominada por precios (Figura~\ref{fig:fig_21}), la dinámica de
+convergencia temprana frente al horizonte completo de evaluaciones
+(Figura~\ref{fig:fig_22}) y el contraste entre umbrales a priori y
+resultados en el régimen saturado v1 que motivó la campaña confirmatoria
+v2 (Figura~\ref{fig:fig_23}).
+
 \begin{figure}
 \centering
-\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{figuras/heatmap_z_by_algo_size.png}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/heatmap_z_by_algo_size.png}
 \caption[Beneficio esperado \(Z\) por algoritmo y tamaño de
 instancia]{Beneficio esperado \(Z\) por algoritmo y tamaño de instancia.
 El gradiente de color permite identificar que las diferencias entre
@@ -3016,7 +3109,7 @@ generan beneficios del orden de \(10^9\) COP.}\label{fig:fig_19}
 
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/gap_distribution_by_algo.png}
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{figuras/gap_distribution_by_algo.png}
 \caption[Distribución de gaps respecto al solver exacto
 CBC]{Distribución de gaps respecto al solver exacto CBC. GA-SA y DE
 concentran sus resultados en la misma zona central (mediana \(\approx\)
@@ -3026,7 +3119,7 @@ mayor dispersión y peores colas de gap.}\label{fig:fig_20}
 
 \begin{figure}
 \centering
-\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{figuras/sensitivity_tornado.png}
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figuras/sensitivity_tornado.png}
 \caption[Diagrama tornado del análisis de sensibilidad]{Diagrama tornado
 del análisis de sensibilidad. Los precios de venta son el parámetro
 dominante (±12.67\% de impacto en \(Z\) ante perturbaciones de ±10\%),
@@ -3036,28 +3129,27 @@ impacto negligible, indicando robustez operativa.}\label{fig:fig_21}
 
 \begin{figure}
 \centering
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figuras/convergence_comparison.png}
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{figuras/convergence_comparison.png}
 \caption[Curvas de convergencia promedio normalizadas]{Curvas de
-convergencia promedio normalizadas. GA-SA y DE alcanzan convergencia
-rápida en las primeras 1,000 evaluaciones. La búsqueda local SA en GA-SA
-produce ``escalones'' de mejora periódicos (cada 9 generaciones),
-visibles como saltos discretos en la curva.}\label{fig:fig_22}
+convergencia promedio normalizadas (fase inicial de 0--2,500
+evaluaciones a la izquierda y horizonte completo a la derecha). DE y
+GA-SA superan el 90\% del rango de mejora dentro de las primeras 1,000
+evaluaciones.}\label{fig:fig_22}
 \end{figure}
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figuras/hypothesis_verdicts_visual.png}
-\caption[Comparación visual entre los umbrales definidos a priori y los
-resultados obtenidos]{Comparación visual entre los umbrales definidos a
-priori y los resultados de la campaña v1. En este régimen, H2 (gap
-\(\leq 2\%\) vs mejor MH) es la única hipótesis con soporte, y
-únicamente en su componente de calidad; en la campaña confirmatoria v2
-(§7.5), H1 y H3 también se soportan. H1 permanece por debajo del umbral
-(0.59--1.10\%). En H3, el endpoint primario (inventario promedio total)
-no alcanza significancia, y el endpoint de baja rotación se mantiene
-como exploratorio por n informativo bajo (3
-instancias).}\label{fig:fig_23}
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{figuras/hypothesis_verdicts_visual.png}
+\caption[Umbrales a priori vs.~resultados observados (campaña
+v1)]{Comparación visual entre los umbrales definidos a priori y los
+resultados de la campaña v1. En este régimen, H2 (gap \(\leq 2\%\) vs
+mejor MH) es la única hipótesis con soporte, y únicamente en su
+componente de calidad; en la campaña confirmatoria v2 (§7.5), H1 y H3
+también se soportan con \(p < 10^{-4}\) y potencia
+1.000.}\label{fig:fig_23}
 \end{figure}
+
+\FloatBarrier
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -3627,11 +3719,12 @@ Figura~\ref{fig:fig_8}) y GA-SA (§6.10, Figura~\ref{fig:fig_9}).
 \subsubsection{Anexo C: Resultados Detallados por
 Instancia}\label{anexo-c-resultados-detallados-por-instancia}
 
-Los resultados completos por instancia están disponibles en los archivos
+Los resultados completos por instancia están disponibles en el
+repositorio público del proyecto
+(\url{https://github.com/DanAndCastRod/OBC}), dentro de los archivos
 \texttt{experiments/results/comparison.csv} (campaña diagnóstica v1) y
 \texttt{experiments/results\_v2/comparison.csv} (campaña confirmatoria
-v2) del repositorio público del proyecto:
-\url{https://github.com/DanAndCastRod/OBC}.
+v2).
 
 \subsubsection{Anexo D: Herramientas
 Tecnológicas}\label{anexo-d-herramientas-tecnoluxf3gicas}

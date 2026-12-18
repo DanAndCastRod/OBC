@@ -144,10 +144,10 @@ def generar_figura(
     base_v2 = gaps_por_tamano(tabla_v2, "baseline")
     gasa_v2 = gaps_por_tamano(tabla_v2, "ga_sa")
 
-    fig, ejes = plt.subplots(1, 2, figsize=(11, 5.6), sharey=True)
+    fig, ejes = plt.subplots(1, 2, figsize=(10.6, 4.6), sharey=True)
 
-    _panel_barras(ejes[0], "Régimen v1", base_v1, gasa_v1)
-    _panel_barras(ejes[1], "Régimen operativo v2", base_v2, gasa_v2)
+    _panel_barras(ejes[0], "Campaña diagnóstica (régimen v1)", base_v1, gasa_v1)
+    _panel_barras(ejes[1], "Campaña confirmatoria (régimen operativo v2)", base_v2, gasa_v2)
 
     # Mismo eje Y en ambos paneles (sharey) con techo comun para comparar alturas.
     tope = np.nanmax([base_v1, gasa_v1, base_v2, gasa_v2])
@@ -167,33 +167,7 @@ def generar_figura(
         fontsize=10.5,
     )
 
-    fig.suptitle(
-        "El valor de la optimización depende del régimen",
-        fontsize=15,
-        fontweight="bold",
-        color=TINTA,
-        y=0.99,
-    )
-    fig.text(
-        0.5,
-        0.915,
-        "En el régimen v1 el plan proporcional queda cerca del óptimo; "
-        "en el régimen operativo v2 deja 10–29% sobre la mesa y GA-SA lo reduce a ~5–6%.",
-        ha="center",
-        fontsize=10.5,
-        color="#444444",
-    )
-    fig.text(
-        0.5,
-        0.008,
-        "Nota: la referencia de v1-Large se registró sin certificado en la campaña original, pero una re-corrida\n"
-        "instrumentada verificó optimalidad (best bound = Z, 17–19 s); todos los gaps son frente al óptimo certificado.",
-        ha="center",
-        fontsize=8.2,
-        color="#666666",
-    )
-
-    fig.tight_layout(rect=(0, 0.05, 1, 0.90))
+    fig.tight_layout()
 
     ruta = Path(salida)
     ruta.parent.mkdir(parents=True, exist_ok=True)

@@ -5,6 +5,22 @@ Las entradas más recientes van arriba.
 
 ---
 
+## 2026-12-18 (noche) — Auditoría visual del PDF, rediseño de Lista de Figuras/Tablas y regeneración de figuras
+
+- **Índice de Figuras y Tablas (`tesis/header_mermaid.tex`, `tesis/short-captions.lua`, `tesis/tesis_coproductos.md`)**:
+  - Completados y estandarizados los **29 `short-caption`** (una sola línea por entrada, sin punto final y 100% en español, incluyendo Figuras 9, 10, 11 y 16 que carecían de título corto).
+  - Configurado `tocloft` (`Figura N.` / `Tabla N.` con ancho alineado) y registradas `Lista de Figuras` y `Lista de Tablas` en el `Índice` general (`\addcontentsline`); extendido `short-captions.lua` + `lofTitle`/`lotTitle` para que el `.docx` también genere la lista corta en español.
+- **Jerarquía de captions, escalado y control de flotantes**:
+  - Añadido `\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}` para destacar etiquetas en negrita (**`Figura N.`** y **`Tabla N.`**) diferenciadas del cuerpo (`12pt`).
+  - Eliminado el tope global `max width=0.75\textwidth` que encogía todas las figuras multipanel; reemplazado por `max width=\textwidth, max height=0.72\textheight` respetando el `width=XX%` individual.
+  - Incorporado `placeins` (`\FloatBarrier` automático por capítulo y antes de `Tabla 14` / `§8`) y párrafos de anclaje en `§7.6`, `§7.7`, `§7.8`, `§7.10`, `§7.11` y `§7.13`, eliminando el desborde vertical sobre el folio 45 (`0 overfull \vbox`) y la invasión de figuras de `§7.13` en `§8. Conclusiones`.
+- **Corrección y regeneración de figuras (300 DPI, español con tildes, sin títulos incrustados redundantes)**:
+  - Reparada **Figura 28** (`convergence_comparison.png`, antes en blanco por nombres de columna antiguos en `generate_practical_figures.py`) con vista dual (fase temprana `0–2,500` y horizonte completo `0–15,000` evaluaciones).
+  - Creado `experiments/scripts/generate_conceptual_figures.py` para regenerar **Figura 7** (`fig_neighborhood_operators.png`, sin margen derecho vacío) y **Figura 8** (`fig_exploration_exploitation.png`, corrigiendo el solapamiento `Explotació[DE]`).
+  - Regeneradas **Figuras 13–27 y 29** (`plot_tuning_evolution.py`, `plot_v1_figures.py`, `generate_practical_figures.py`, `plot_regimes.py`, `run_statistical_tests.py`, `anytime_curves_v2.png`) eliminando títulos superiores duplicados/en inglés y ajustadas proporciones de columna en Tablas 3, 4, 6, 8, 10 y 12.
+- **Unificación del pipeline PDF (`tesis/generar_tesis.py` ↔ `.github/workflows/render-docs.yml`)**:
+  - `generar_tesis.py` ahora sincroniza automáticamente `tesis/tesis_coproductos.pdf` y `output/tesis_coproductos.pdf`, añade chequeo de `Overfull \vbox` en `_revisar_log()`, y el workflow de GitHub Actions invoca directamente `generar_tesis.py` para garantizar paridad exacta de tipografía y paginación.
+
 ## 2026-12-18 — Auditoría integral pre-cierre, blindaje NP-hard, recompilación y unificación con `main`
 
 - **Auditoría cruzada completa** (`documentacion/reportes/diagnostico_integral_cierre_2026-12-18.md`):

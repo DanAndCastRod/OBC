@@ -1,15 +1,38 @@
-% Header LaTeX para controlar tamaño de imágenes Mermaid
-% Limita TODAS las imágenes a max 75% del ancho de texto
+% Header LaTeX para control tipográfico de figuras, tablas e índices
+
+% 1. Escalado seguro: respeta el width=XX% declarado en cada figura del Markdown,
+%    acotando el ancho máximo a \textwidth y la altura a 0.72\textheight para
+%    impedir que figuras altas invadan el pie de página.
 \usepackage[export]{adjustbox}
 \let\oldincludegraphics\includegraphics
 \renewcommand{\includegraphics}[2][]{%
-  \oldincludegraphics[max width=0.75\textwidth,center,#1]{#2}%
+  \oldincludegraphics[max width=\textwidth,max height=0.72\textheight,center,#1]{#2}%
 }
 
-% Nombres en español coherentes con el texto (babel usa "Cuadro" e
-% "Índice de ..." por defecto). Se define aquí en LaTeX crudo porque
-% en header-includes del YAML el parser markdown mutila los comandos.
+% 2. Jerarquía tipográfica clara en pies de figura y títulos de tabla (incluye longtable)
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+
+% 3. Formato académico de Lista de Figuras y Lista de Tablas ("Figura 1. ..." / "Tabla 1. ...")
+\usepackage[titles]{tocloft}
+\renewcommand{\cftfigpresnum}{Figura~}
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{5.0em}
+\renewcommand{\cfttabpresnum}{Tabla~}
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{4.6em}
+
+% 4. Ubicación académica de flotantes (tbp) y barrera automática por capítulo:
+%    Evita el bug clásico de longtable + float [h] donde LaTeX subestima la
+%    altura ocupada por flotantes superiores y desborda el pie de página.
+\makeatletter
+\def\fps@figure{tbp}
+\makeatother
+\usepackage{placeins}
+\pretocmd{\subsection}{\FloatBarrier}{}{}
+
+% 5. Nombres en español coherentes con el texto (babel usa "Cuadro" e "Índice de..." por defecto)
 \addto\captionsspanish{%
+  \renewcommand{\figurename}{Figura}%
   \renewcommand{\tablename}{Tabla}%
   \renewcommand{\listtablename}{Lista de Tablas}%
   \renewcommand{\listfigurename}{Lista de Figuras}%
