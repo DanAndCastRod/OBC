@@ -5,6 +5,18 @@ Las entradas más recientes van arriba.
 
 ---
 
+## 2026-12-21 — Refuerzo bibliográfico metodológico, rediseño narrativo/visual de la presentación y guía maestra de sustentación
+
+- **Bibliografía metodológica primaria (PDF-First Validation, 44/44 = 100% coincidencia)**:
+  - Descargados y verificados visualmente en `data/papers_nuevos/` los tres artículos fundacionales de los métodos estadísticos y de calibración empleados en los Capítulos 6 y 7: `Demsar_2006_StatisticalComparisons.pdf` (`@Demsar2006`), `Dolan_More_2002_PerformanceProfiles.pdf` (`@DolanMore2002`) y `Akiba_2019_Optuna.pdf` (`@Akiba2019`).
+  - Integrados en `tesis/referencias_coproductos.bib`, citados en `tesis/tesis_coproductos.md` (`§6.11`, `§7.5`, `§7.6`), validados con reporte `documentacion/reportes/validacion_bibliografica_2026-12-21.md` y recompilados `tesis/tesis_coproductos.pdf`, `output/tesis_coproductos.pdf` y `tesis/tesis_coproductos.docx` (`0 overfull \vbox`, `0` referencias indefinidas).
+- **Auditoría visual, corrección estética y storytelling de `docs/presentacion/sustentacion_coproductos.html`**:
+  - Corregida especificidad CSS en `.title` (portada y cierre centrados), eliminadas colisiones `.takeaway` vs. `.footer` mediante flujo flex vertical consistente, añadido `minmax(0, 1fr)` / `min-width: 0` en grillas para evitar desbordes horizontales de Chart.js, restringido `@media screen and (max-width:900px)` para no colapsar columnas en impresión PDF, corregido `this.getLabelForValue(val)` en el eje X de `algoDynamicsChart` y completada la penalización por demanda insatisfecha en la F.O. de Lámina 8 y pasos reales del decodificador en Lámina 10.
+  - Reestructurado el **Acto III (`Láminas 12–20`)** en arco causal monotónico: diseño (`12`) → bloqueo y diagnóstico formal v1 (`13–14`) → anatomía, `cProfile` (81% CPU), Dolan-Moré y Pareto v1 (`15–17`) → **giro estructural entre regímenes con `regimes_comparison.png` (`18`)** → **clímax confirmatorio v2 con `nemenyi_cd.png` y `anytime_curves_v2.png` (`19`)** → sensibilidad v1 + multi-instancia v2 (`20`).
+  - Regenerado `docs/presentacion/sustentacion_coproductos_backup.pdf` (**35 páginas exactas 16:9**, sin páginas en blanco ni errores JS) y actualizado `docs/presentacion/README_DIA_D.md`.
+- **Guía maestra de comprensión y defensa (`documentacion/GUIA_COMPRENSION_Y_SUSTENTACION.md`)**:
+  - Creado documento pedagógico integral con el modelo mental del problema, lectura intuitiva y formal del MILP estocástico de 2 etapas, arquitectura `(y, q)` + decodificador FIFO vectorizado, interpretación económica v1 vs. v2, explicación del aparato estadístico MIOE y banco de preguntas duras del jurado con respuestas blindadas.
+
 ## 2026-12-18 (noche) — Auditoría visual del PDF, rediseño de Lista de Figuras/Tablas y regeneración de figuras
 
 - **Índice de Figuras y Tablas (`tesis/header_mermaid.tex`, `tesis/short-captions.lua`, `tesis/tesis_coproductos.md`)**:

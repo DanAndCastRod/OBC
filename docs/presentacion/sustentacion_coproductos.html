@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sustentación Coproductos</title>
+  <title>Sustentación de Tesis MIOE — Optimización de Coproductos Avícolas</title>
+  <meta name="description" content="Sustentación de tesis de Maestría en Investigación de Operaciones y Estadística (UTP): planificación estocástica de coproductos avícolas con metaheurísticas.">
   <style>
     /* Fuentes locales (woff2 variables descargadas de Google Fonts, subset latin) */
     @font-face { font-family:'Manrope'; font-style:normal; font-weight:500; font-display:swap; src:url('libs/fonts/manrope-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -20,138 +21,308 @@
   <script src="libs/chart.umd.min.js"></script>
   <script src="presentation_data.js"></script>
   <style>
-    /* Tema "tinta institucional" */
-    :root { --paper:#FAFAF7; --ink:#17202A; --muted:#5C6670; --hairline:#D9DCD6;
-      --primary:#1E3A5F; --accent:#9B1B30;
-      --card-shadow:0 1px 3px rgba(23,32,42,.08);
+    /* Tema "tinta institucional" refinado */
+    :root {
+      --paper:#FAFAF7;
+      --surface:#FFFFFF;
+      --surface-alt:#F4F5F2;
+      --ink:#17202A;
+      --muted:#525D68;
+      --hairline:#D8DCD6;
+      --primary:#1E3A5F;
+      --primary-soft:#EBF0F6;
+      --accent:#9B1B30;
+      --accent-soft:#FBF5F4;
+      --card-shadow:0 1px 2px rgba(23,32,42,.06), 0 4px 12px rgba(30,58,95,.04);
       --font-body:"IBM Plex Sans", system-ui, "Segoe UI", Arial, sans-serif;
-      --font-heading:"Manrope", system-ui, "Segoe UI", Arial, sans-serif; }
+      --font-heading:"Manrope", system-ui, "Segoe UI", Arial, sans-serif;
+    }
     .reveal { font-family:var(--font-body); color:var(--ink); font-size:24px; background:var(--paper); }
-    .reveal .slides section { padding:22px 42px 52px; text-align:left; box-sizing:border-box; min-height:100%; }
-    .reveal h1,.reveal h2,.reveal h3 { font-family:var(--font-heading); color:var(--primary); text-transform:none; }
-    .reveal h1 { font-weight:800; }
-    .reveal h2 { font-size:1.15em; font-weight:800; border-bottom:2px solid var(--primary); padding-bottom:6px; margin-bottom:14px; }
-    .reveal p,.reveal li { font-size:.75em; color:var(--muted); line-height:1.45; }
-    .eyebrow { font-family:var(--font-body); font-weight:600; font-size:.5em; color:var(--accent); font-variant:small-caps; letter-spacing:.14em; margin-bottom:4px; }
-    .title { text-align:center; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .grid4 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .card { background:#FFFFFF; border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; box-shadow:var(--card-shadow); }
-    .kpi { font-family:var(--font-heading); font-size:1.6em; font-weight:800; color:var(--primary); line-height:1.05; }
-    .callout { background:var(--primary); color:#fff; border-radius:10px; padding:14px; }
-    .callout * { color:#fff !important; }
-    .chartbox { background:#FFFFFF; border:1px solid var(--hairline); border-radius:10px; padding:8px 10px; box-shadow:var(--card-shadow); }
-    .chart { position:relative; height:290px; }
-    .chart-small { position:relative; height:225px; }
-    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px; }
-    .controls label { font-size:.62em; font-weight:600; color:var(--ink); }
-    .controls select { font-size:.62em; border:1px solid var(--hairline); border-radius:8px; padding:4px 8px; background:#fff; color:var(--ink); }
-    .pill { display:inline-block; font-size:.58em; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap; }
-    .ok { background:#EEF3EA; color:#2F5233; }
-    .no { background:#F4ECEC; color:#7A2E2E; }
-    .neutral { background:#EDEEEC; color:var(--muted); }
-    .hypo { border:1px solid var(--hairline); border-left:4px solid var(--primary); background:#FFFFFF; border-radius:8px; padding:9px 11px; margin-bottom:8px; box-shadow:var(--card-shadow);
-      display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; row-gap:4px; }
-    .hypo.n { border-left-color:var(--muted); }
-    .gif img { width:100%; max-height:200px; object-fit:contain; background:var(--paper); border-radius:8px; border:1px solid var(--hairline); }
-    .small { font-size:.6em; color:var(--muted); }
-    .stat-tiles { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-    .stat-tile { background:#FFFFFF; border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; box-shadow:var(--card-shadow); text-align:center; }
-    .stat-tile .num { font-family:var(--font-heading); font-weight:800; font-size:1.45em; color:var(--primary); line-height:1.05; }
-    .stat-tile .lbl { font-size:.55em; color:var(--muted); margin-top:4px; line-height:1.3; }
-    .takeaway { border-left:3px solid var(--accent); background:#FBF6F4; font-size:.55em; color:var(--ink); padding:7px 12px; margin-top:12px; border-radius:0 8px 8px 0; line-height:1.35; }
-    .footer { position:absolute; left:42px; right:42px; bottom:10px; display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--hairline); padding-top:6px; font-size:.5em; color:var(--muted); }
-    .reveal table { border-collapse:collapse; font-variant-numeric:tabular-nums; }
-    .reveal table th { border-bottom:2px solid var(--primary); color:var(--ink); }
-    .reveal table tr:nth-child(even) td { background:#F6F7F5; }
-    .reveal table tr.hl td { background:#E8EEF5; }
-    .divider .act-roman { font-family:var(--font-heading); font-weight:800; font-size:3.2em; color:rgba(250,250,247,.35); line-height:1; margin-bottom:6px; }
-    .divider h2 { color:#FAFAF7; border-bottom:none; font-size:1.7em; margin:0 0 12px; }
-    .divider p { color:#C9D2DD; font-size:.8em; max-width:72%; }
-    .reveal .progress { color:var(--accent); height:4px; }
-    .reveal .slide-number { background:transparent; color:var(--muted); font-family:var(--font-body); font-size:12px; }
-    /* --- Ajustes para la defensa --- */
-    /* Problema #1: centrar verticalmente el contenido de las láminas de CONTENIDO
-       (excluye portada/preguntas [.title] y divisorias de acto [.divider]) para
-       que el bloque respire en todo el lienzo y no ancle arriba. */
+    .reveal .slides section {
+      padding:18px 42px 12px;
+      text-align:left;
+      box-sizing:border-box;
+      height:100%;
+    }
+    /* Layout consistente en modo vivo y en ?print-pdf: cero colisiones takeaway/footer y cero desbordes */
     .reveal .slides > section.present:not(.title):not(.divider),
-    .reveal .slides > section.closing.present { display:flex !important; flex-direction:column; justify-content:center; }
-    /* Divisorias de acto: centrar el bloque verticalmente (numeral+título+cita)
-       para que no quede anclado arriba con el campo azul vacío debajo. */
-    .reveal .slides > section.divider.present { display:flex !important; flex-direction:column; justify-content:center; }
-    /* Jerarquía tipográfica: dos niveles fijos por clase. Título de tarjeta ~1.05em
-       (≈25px) — sólo afecta a las tarjetas cuyo h3 no fija tamaño inline, uniformando
-       los títulos "gigantes" sin tocar las láminas densas. */
-    .reveal .slides .card h3, .reveal .slides .chartbox h3, .reveal .slides .callout h3 { font-size:1.05em; margin-top:0; line-height:1.2; }
-    @media (max-width:900px){ .grid2,.grid4,.stat-tiles{grid-template-columns:1fr;} .chart,.chart-small{height:230px;} .reveal .slides section{padding:16px 18px 46px;} }
+    html.print-pdf .reveal .slides .pdf-page > section:not(.title):not(.divider),
+    html.print-pdf .reveal .slides > section:not(.title):not(.divider) {
+      display:flex !important;
+      flex-direction:column;
+      justify-content:flex-start !important;
+      height:100% !important;
+      max-height:720px;
+      box-sizing:border-box;
+    }
+    .reveal .slides > section.title.present,
+    html.print-pdf .reveal .slides .pdf-page > section.title,
+    html.print-pdf .reveal .slides > section.title {
+      display:flex !important;
+      flex-direction:column;
+      justify-content:center !important;
+      align-items:center !important;
+      text-align:center !important;
+      padding:36px 68px 46px;
+      height:100% !important;
+      box-sizing:border-box;
+    }
+    .reveal .slides > section.divider.present,
+    html.print-pdf .reveal .slides .pdf-page > section.divider,
+    html.print-pdf .reveal .slides > section.divider {
+      display:flex !important;
+      flex-direction:column;
+      justify-content:center !important;
+      align-items:flex-start;
+      padding:48px 76px;
+      height:100% !important;
+      box-sizing:border-box;
+    }
+    .reveal h1,.reveal h2,.reveal h3,.reveal h4 {
+      font-family:var(--font-heading);
+      color:var(--primary);
+      text-transform:none;
+      letter-spacing:-0.015em;
+    }
+    .reveal h1 { font-weight:800; line-height:1.16; }
+    .reveal h2 {
+      font-size:1.06em;
+      font-weight:800;
+      line-height:1.2;
+      border-bottom:2px solid var(--primary);
+      padding-bottom:5px;
+      margin:0 0 11px 0;
+      flex-shrink:0;
+    }
+    .reveal h4 { font-weight:700; color:var(--ink); letter-spacing:-0.01em; }
+    .reveal p,.reveal li { font-size:.73em; color:var(--muted); line-height:1.42; }
+    .reveal strong { color:var(--ink); }
+    .eyebrow {
+      font-family:var(--font-body);
+      font-weight:700;
+      font-size:.48em;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      margin-bottom:3px;
+      flex-shrink:0;
+    }
+    .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; width:100%; }
+    .grid2-wide-right { display:grid; grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr); gap:14px; width:100%; }
+    .grid2-wide-left { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,0.68fr); gap:14px; width:100%; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:100%; }
+    .grid4 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; width:100%; }
+    .grid2 > *, .grid2-wide-right > *, .grid2-wide-left > *, .grid3 > *, .grid4 > *, .stat-tiles > * {
+      min-width:0;
+      box-sizing:border-box;
+    }
+    .card {
+      background:var(--surface);
+      border:1px solid var(--hairline);
+      border-radius:10px;
+      padding:10px 14px;
+      box-shadow:var(--card-shadow);
+      min-width:0;
+      box-sizing:border-box;
+    }
+    .kpi { font-family:var(--font-heading); font-size:1.55em; font-weight:800; color:var(--primary); line-height:1.05; font-variant-numeric:tabular-nums; }
+    .callout { background:var(--primary); color:#fff; border-radius:10px; padding:11px 14px; box-shadow:var(--card-shadow); min-width:0; box-sizing:border-box; }
+    .callout * { color:#fff !important; }
+    .chartbox {
+      background:var(--surface);
+      border:1px solid var(--hairline);
+      border-radius:10px;
+      padding:8px 12px;
+      box-shadow:var(--card-shadow);
+      min-width:0;
+      box-sizing:border-box;
+    }
+    .chart { position:relative; width:100%; height:275px; }
+    .chart-small { position:relative; width:100%; height:215px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:5px; }
+    .controls label { font-size:.58em; font-weight:600; color:var(--ink); }
+    .controls select {
+      font-family:var(--font-body);
+      font-size:.58em;
+      font-weight:500;
+      border:1px solid var(--hairline);
+      border-radius:7px;
+      padding:3px 8px;
+      background:#fff;
+      color:var(--ink);
+      cursor:pointer;
+      transition:border-color .15s ease, box-shadow .15s ease;
+    }
+    .controls select:hover, .controls select:focus-visible {
+      border-color:var(--primary);
+      box-shadow:0 0 0 2px rgba(30,58,95,.12);
+      outline:none;
+    }
+    .pill {
+      display:inline-block;
+      font-size:.56em;
+      font-weight:700;
+      border-radius:999px;
+      padding:2px 9px;
+      white-space:nowrap;
+      font-variant-numeric:tabular-nums;
+    }
+    .ok { background:#E8F2E6; color:#234B28; border:1px solid #C8DEC4; }
+    .no { background:#F6EAEA; color:#7A2424; border:1px solid #E5C8C8; }
+    .neutral { background:#EDEEEC; color:var(--muted); border:1px solid var(--hairline); }
+    .hypo {
+      border:1px solid var(--hairline);
+      border-left:4px solid var(--primary);
+      background:var(--surface);
+      border-radius:8px;
+      padding:7px 11px;
+      margin-bottom:6px;
+      box-shadow:var(--card-shadow);
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      column-gap:7px;
+      row-gap:3px;
+      font-size:.70em;
+      color:var(--ink);
+    }
+    .hypo.n { border-left-color:var(--muted); }
+    .gif img { width:100%; max-height:175px; object-fit:contain; background:var(--paper); border-radius:8px; border:1px solid var(--hairline); display:block; margin:0 auto; }
+    .small { font-size:.56em; color:var(--muted); line-height:1.35; }
+    .stat-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:100%; }
+    .stat-tile { background:var(--surface); border:1px solid var(--hairline); border-radius:10px; padding:10px 14px; box-shadow:var(--card-shadow); text-align:center; }
+    .stat-tile .num { font-family:var(--font-heading); font-weight:800; font-size:1.42em; color:var(--primary); line-height:1.05; font-variant-numeric:tabular-nums; }
+    .stat-tile .lbl { font-size:.54em; color:var(--muted); margin-top:4px; line-height:1.3; }
+    .takeaway {
+      border-left:3px solid var(--accent);
+      background:var(--accent-soft);
+      font-size:.54em;
+      color:var(--ink);
+      padding:6px 12px;
+      margin-top:auto;
+      border-radius:0 7px 7px 0;
+      line-height:1.35;
+      flex-shrink:0;
+    }
+    .footer {
+      position:static;
+      margin-top:7px;
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      border-top:1px solid var(--hairline);
+      padding:5px 24px 0 0;
+      box-sizing:border-box;
+      font-size:.47em;
+      color:var(--muted);
+      flex-shrink:0;
+    }
+    .reveal .slides section.title .footer {
+      position:absolute;
+      left:42px;
+      right:56px;
+      bottom:12px;
+      width:auto;
+      padding-right:0;
+      margin-top:0;
+    }
+    .reveal table { border-collapse:collapse; font-variant-numeric:tabular-nums; width:100%; }
+    .reveal table th { border-bottom:2px solid var(--primary); color:var(--ink); font-weight:700; padding:4px 6px; }
+    .reveal table td { padding:4px 6px; border-bottom:1px solid #ECEEE9; }
+    .reveal table tr:nth-child(even) td { background:var(--surface-alt); }
+    .reveal table tr.hl td { background:var(--primary-soft); font-weight:600; }
+    .divider .act-roman { font-family:var(--font-heading); font-weight:800; font-size:3.1em; color:rgba(250,250,247,.32); line-height:1; margin-bottom:8px; }
+    .divider .act-rule { width:56px; height:3px; background:var(--accent); margin:0 0 14px 0; border-radius:2px; }
+    .divider h2 { color:#FAFAF7; border-bottom:none; font-size:1.72em; margin:0 0 10px; padding-bottom:0; }
+    .divider p { color:#D3DCE6; font-size:.82em; max-width:78%; line-height:1.45; margin:0; }
+    .reveal .progress { color:var(--accent); height:4px; }
+    .reveal .slide-number { background:transparent; color:var(--muted); font-family:var(--font-body); font-size:12px; font-variant-numeric:tabular-nums; }
+    .reveal .slides .card h3, .reveal .slides .chartbox h3, .reveal .slides .callout h3 { font-size:.78em; font-weight:800; margin:0 0 6px 0; line-height:1.22; }
+    @media screen and (max-width:900px){ .grid2,.grid2-wide-right,.grid2-wide-left,.grid3,.grid4,.stat-tiles{grid-template-columns:1fr;} .chart,.chart-small{height:220px;} .reveal .slides section{padding:14px 18px 12px;} }
+    @media print { .reveal .slides .pdf-page:last-of-type { page-break-after:avoid !important; break-after:avoid !important; } }
   </style>
 </head>
 <body>
 <div class="reveal"><div class="slides">
 
 <!-- S1: PORTADA -->
-<section class="title" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
-  <img src="figuras/logo_utp.png" alt="Logo UTP" style="max-height:64px; margin:0 auto 14px; display:block;" onerror="this.style.display='none'">
-  <p class="eyebrow" style="text-align:center; margin-bottom:10px;">Sustentación de tesis de maestría</p>
-  <h1 style="font-size:1.32em; max-width:88%; margin:0 auto 14px;">Modelo de Optimización para la Planificación de Coproductos con Metaheurísticas en la Industria Avícola</h1>
-  <div style="width:64px; height:2px; background:var(--primary); margin:0 auto 16px;"></div>
-  <p style="margin:0 0 4px;"><strong style="color:var(--ink);">Daniel Andrés Castañeda Rodríguez</strong></p>
-  <p class="small" style="margin:0 0 2px;">Directora: PhD. Eliana Mirledy Ocampo Toro</p>
-  <p class="small" style="margin:0;">Maestría en Investigación de Operaciones y Estadística — Universidad Tecnológica de Pereira · 2026</p>
-  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span></div>
+<section class="title">
+  <img src="figuras/logo_utp.png" alt="Logo UTP" style="max-height:66px; margin:0 auto 14px; display:block;" onerror="this.style.display='none'">
+  <p class="eyebrow" style="text-align:center; margin:0 0 10px;">Sustentación de tesis de maestría</p>
+  <h1 style="font-size:1.30em; max-width:86%; margin:0 auto 16px; text-align:center;">Modelo de Optimización para la Planificación de Coproductos con Metaheurísticas en la Industria Avícola</h1>
+  <div style="width:68px; height:2px; background:var(--accent); margin:0 auto 16px;"></div>
+  <p style="margin:0 0 5px; font-size:.82em; text-align:center;"><strong style="color:var(--ink);">Daniel Andrés Castañeda Rodríguez</strong></p>
+  <p class="small" style="margin:0 0 3px; font-size:.64em; text-align:center;">Directora: PhD. Eliana Mirledy Ocampo Toro</p>
+  <p class="small" style="margin:0; font-size:.60em; text-align:center; color:var(--primary); font-weight:600;">Maestría en Investigación de Operaciones y Estadística · Universidad Tecnológica de Pereira · 2026</p>
+  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Sustentación MIOE</span></div>
 </section>
 
 <!-- S2: AGENDA -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section>
   <div class="eyebrow">Hoja de ruta</div>
-  <h2>Agenda</h2>
+  <h2>Agenda de la sustentación</h2>
   <aside class="notes">Presento la hoja de ruta en cuatro actos: el problema, el modelo, la evidencia en dos campañas y qué significa. Enfatizo que la columna vertebral de la charla es el contraste entre dos regímenes económicos, no un solo experimento. Invito al jurado a fijarse en cómo cambia el veredicto entre la campaña diagnóstica (v1) y la confirmatoria (v2). (~45 s)</aside>
-  <ol style="column-count:2; column-gap:40px; font-size:.85em; margin-top:24px; line-height:1.6;">
-    <li style="margin-bottom:15px;">Contexto de la industria avícola</li>
-    <li style="margin-bottom:15px;">Problema e hipótesis</li>
-    <li style="margin-bottom:15px;">Justificación</li>
-    <li style="margin-bottom:15px;">Objetivos</li>
-    <li style="margin-bottom:15px;">Marco teórico</li>
-    <li style="margin-bottom:15px;">Estado del arte</li>
-    <li style="margin-bottom:15px;">Modelo matemático</li>
-    <li style="margin-bottom:15px;">Diseño experimental y metaheurísticas</li>
-    <li style="margin-bottom:15px;">Resultados: campaña diagnóstica (v1) y confirmatoria (v2)</li>
-    <li style="margin-bottom:15px;">Conclusiones y trabajo futuro</li>
-  </ol>
-  <div class="takeaway">Idea clave: cuatro actos — el problema, el modelo, la evidencia en dos campañas y lo que significa para la industria.</div>
+  <div class="grid2" style="margin-top:8px;">
+    <div class="card">
+      <h3>Acto I · El problema (1–7)</h3>
+      <ol style="font-size:.66em; line-height:1.58; margin:0; padding-left:20px;">
+        <li>Contexto industrial avícola (FENAVI/DANE)</li>
+        <li>Desbalance anatómico oferta–demanda</li>
+        <li>Justificación económica, ODS y metodológica</li>
+        <li>Pregunta e hipótesis falsables (H1, H2, H3)</li>
+        <li>Objetivos general y específicos (OE1–OE5)</li>
+        <li>Marco teórico (CLSP estocástico NP-hard)</li>
+        <li>Estado del arte y brecha en Scopus</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Actos II–IV · Modelo, evidencia e impacto (8–23)</h3>
+      <ol start="8" style="font-size:.66em; line-height:1.58; margin:0; padding-left:22px;">
+        <li>Modelo MILP estocástico de dos etapas (8)</li>
+        <li>Metaheurísticas, cromosoma 2T y vecindades (9–11)</li>
+        <li>Protocolo experimental y diagnóstico v1 (12–17)</li>
+        <li><strong>Giro de regímenes y campaña confirmatoria v2 (18–19)</strong></li>
+        <li>Sensibilidad y robustez multi-instancia (20)</li>
+        <li>Limitaciones, conclusiones y contribuciones (21–23)</li>
+      </ol>
+    </div>
+  </div>
+  <div class="takeaway">Idea clave: cuatro actos — del desbalance anatómico del pollo al contraste experimental entre dos regímenes económicos.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Hoja de ruta</span></div>
 </section>
 
 <!-- DIVISORIA I -->
-<section class="divider" data-background-color="#1E3A5F" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section class="divider" data-background-color="#1E3A5F">
   <div class="act-roman">I</div>
+  <div class="act-rule"></div>
   <h2>El problema</h2>
-  <p>«Cada pollo produce un mix fijo; el mercado no compra ese mix».</p>
+  <p>«Cada pollo produce un mix anatómico fijo; el mercado no compra ese mix».</p>
 </section>
 
 <!-- S3: CONTEXTO INDUSTRIA -->
 <section>
   <div class="eyebrow">Acto I · El problema</div>
   <h2>1. Una industria de 1.7M t/año planifica sobre un mix que no elige</h2>
-  <aside class="notes">Sitúo la escala del sector y la idea de que la planta no elige el mix anatómico que produce. El gancho es el 20% de beneficio adicional que demostraré al final. Cierro insistiendo en que a esta escala cada punto porcentual de eficiencia vale miles de millones de COP, y paso a explicar por qué el mix es difícil. (~75 s)</aside>
-  <div class="stat-tiles" style="margin-bottom:12px;">
-    <div class="stat-tile"><div class="num">1.7M</div><div class="lbl">t/año de producción de pollo en Colombia (FENAVI 2023)</div></div>
+  <aside class="notes">Sitúo la escala del sector y la idea de que la planta no elige el mix anatómico que produce. El gancho es el 20% de beneficio adicional que demostraré en la campaña confirmatoria. Cierro insistiendo en que a esta escala cada punto porcentual de eficiencia vale miles de millones de COP, y paso a explicar por qué el mix es difícil. (~75 s)</aside>
+  <div class="stat-tiles" style="margin-bottom:10px;">
+    <div class="stat-tile"><div class="num">1.7M</div><div class="lbl">t/año de producción de pollo en Colombia (FENAVI 2024)</div></div>
     <div class="stat-tile"><div class="num">~30%</div><div class="lbl">de la canal es pechuga: el resto debe venderse igual</div></div>
-    <div class="stat-tile"><div class="num">20%</div><div class="lbl">beneficio adicional demostrado (campaña confirmatoria)</div></div>
+    <div class="stat-tile"><div class="num">+20%</div><div class="lbl">beneficio adicional demostrado en régimen operativo (v2)</div></div>
   </div>
-  <div class="grid2">
+  <div class="grid2-wide-right">
     <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
-      <h3 style="margin-top:0; font-size:.78em;">Por qué es un problema difícil</h3>
-      <ul style="font-size:.66em; line-height:1.7;">
-        <li><strong>8 coproductos por carcasa</strong> (pechuga, muslo, ala, etc.) en proporciones fijas α<sub>p</sub>.</li>
-        <li><strong>CLSP estocástico NP-hard:</strong> setup, perecibilidad y coproducción simultáneos.</li>
-        <li>Demanda heterogénea y estacional por corte.</li>
+      <h3>Por qué es un problema difícil</h3>
+      <ul style="font-size:.64em; line-height:1.58; margin:0; padding-left:18px;">
+        <li><strong>Coproducción anatómica rígida:</strong> cada canal genera cortes en proporciones fijas \(\alpha_p\).</li>
+        <li><strong>CLSP estocástico NP-hard:</strong> costos de setup, lote mínimo, perecibilidad y demanda incierta simultáneos.</li>
+        <li><strong>Asimetría comercial:</strong> alta rotación en pechuga frente a acumulación en cortes secundarios.</li>
       </ul>
     </div>
     <div class="chartbox">
-      <h3 style="margin-top:0;">Baseline vs GA-SA vs CBC exacto</h3>
-      <div class="chart-small"><canvas id="baselineSizeChart"></canvas></div>
-      <p class="small">Beneficio medio (M COP) por tamaño — campaña confirmatoria (v2). El plan trivial deja 10–29% sobre la mesa.</p>
+      <h3>Plan trivial vs. Optimizado (GA-SA) vs. Óptimo (CBC)</h3>
+      <div class="chart-small" style="height:195px;"><canvas id="baselineSizeChart"></canvas></div>
+      <p class="small" style="margin:4px 0 0;">Beneficio medio (M COP) por tamaño en campaña confirmatoria (v2): el plan trivial deja 10%–29% sobre la mesa.</p>
     </div>
   </div>
   <div class="takeaway">Idea clave: a esta escala, cada punto porcentual de eficiencia en el mix vale miles de millones de COP al año.</div>
@@ -165,65 +336,65 @@
   <aside class="notes">Explico la tensión push-pull: la oferta es rígida por anatomía y la demanda es estacional y heterogénea por corte. El punto clave: no se puede producir solo pechuga, así que todo plan administra el mix completo o paga el desbalance. Uso la tabla de consecuencias para nombrar los tres costos evitables que atacamos. (~75 s)</aside>
   <div class="grid2">
     <div class="callout">
-      <h3 style="margin-top:0;">Push (Oferta)</h3>
-      <ul>
-        <li>Oferta <strong>rígida</strong> por anatomía de la carcasa.</li>
-        <li>Proporciones fijas de coproductos (α<sub>p</sub>).</li>
-        <li>No se puede producir solo pechuga.</li>
+      <h3>Push (Oferta anatómica)</h3>
+      <ul style="font-size:.66em; line-height:1.5; margin:0; padding-left:18px;">
+        <li>Oferta <strong>acoplada</strong> por anatomía de la carcasa.</li>
+        <li>Proporciones fijas de coproductos (\(\alpha_p\), con \(\sum_p \alpha_p \le 1\)).</li>
+        <li>Imposible producir pechuga sin generar ala, muslo y vísceras.</li>
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Pull (Demanda)</h3>
-      <ul>
-        <li>Demanda <strong>estacional</strong> y heterogénea por corte.</li>
-        <li>Pechuga alta demanda, ala baja rotación.</li>
-        <li>Perecibilidad: vida útil L<sub>p</sub> ∈ [3,7] periodos.</li>
+      <h3>Pull (Demanda de mercado)</h3>
+      <ul style="font-size:.66em; line-height:1.5; margin:0; padding-left:18px;">
+        <li>Demanda <strong>estocástica y estacional</strong> por forma de corte.</li>
+        <li>Pechuga de alta tracción; cortes secundarios de baja rotación.</li>
+        <li>Perecibilidad estricta: vida útil \(L_p \in [3, 7]\) periodos bajo FIFO.</li>
       </ul>
     </div>
   </div>
   <div class="card" style="margin-top:10px;">
-    <h3 style="margin-top:0;">Consecuencias del desbalance</h3>
-    <table style="font-size:.72em;width:100%;">
-      <tr><th>Consecuencia</th><th>Descripción</th><th>Impacto</th></tr>
-      <tr><td>Inventario excesivo</td><td>Productos de baja rotación se acumulan</td><td>Costos de almacenamiento</td></tr>
-      <tr><td>Pérdida por perecibilidad</td><td>Producto vencido = pérdida total</td><td>Reducción de margen</td></tr>
-      <tr><td>Demanda insatisfecha</td><td>Cortes de alta demanda agotados</td><td>Pérdida de ventas</td></tr>
+    <h3>Consecuencias operativas del desbalance</h3>
+    <table style="font-size:.66em;">
+      <tr><th style="text-align:left;">Consecuencia</th><th style="text-align:left;">Mecanismo físico</th><th style="text-align:left;">Impacto económico</th></tr>
+      <tr><td><strong>Inventario excesivo</strong></td><td>Cortes de baja rotación se acumulan en cámara fría</td><td>Sobrecostos de refrigeración y capital inmovilizado</td></tr>
+      <tr><td><strong>Pérdida por perecibilidad</strong></td><td>Excedente que supera la vida útil \(L_p\) se descarta</td><td>Destrucción directa de margen operativo</td></tr>
+      <tr><td><strong>Demanda insatisfecha</strong></td><td>Cortes estrella agotados en picos de demanda</td><td>Ventas perdidas y penalización contractual (\(c^{pen}_p\))</td></tr>
     </table>
   </div>
   <div class="takeaway">Idea clave: no se puede producir solo pechuga — todo plan de producción administra el mix completo o paga el desbalance.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
 </section>
 
-<!-- S-JUSTIFICACION (NEW) -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<!-- S-JUSTIFICACION -->
+<section>
   <div class="eyebrow">Acto I · El problema</div>
   <h2>3. El desbalance cuesta margen, inventario y desperdicio</h2>
   <aside class="notes">Cuantifico por qué importa: inventario excesivo, liquidaciones y desperdicio son costos evitables con mejor planificación, con órdenes de magnitud tomados de la literatura. Conecto con los ODS 9 y 12 para enmarcar la sostenibilidad. Destaco la relevancia metodológica: es el primer framework que integra las cuatro dimensiones con coproductos. (~75 s)</aside>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Relevancia Económica</h3>
-      <table style="font-size:.6em; width:100%; border-collapse:collapse;">
-        <tr style="border-bottom:1px solid #ccc;"><th style="text-align:left;">Consecuencia</th><th style="text-align:center;">Impacto estimado</th><th style="text-align:left;">Fuente</th></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Costos de inventario excesivo</td><td style="text-align:center;">+15–25% del costo total</td><td>Sel et al. 2015</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Pérdidas por ventas de liquidación</td><td style="text-align:center;">−20–40% del margen</td><td>Amorim et al. 2014</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Desperdicio de producto perecedero</td><td style="text-align:center;">5–10% de la producción</td><td>Claassen 2016</td></tr>
-        <tr><td>Penalización por demanda insatisfecha</td><td style="text-align:center;">Variable por contrato</td><td>Solano-Blanco 2022</td></tr>
+      <h3>Magnitud económica en la literatura</h3>
+      <table style="font-size:.60em;">
+        <tr><th style="text-align:left;"> Rubro de ineficiencia</th><th style="text-align:center;">Impacto reportado</th><th style="text-align:left;">Referencia</th></tr>
+        <tr><td>Costos de inventario excesivo</td><td style="text-align:center;">+15% a +25% del costo total</td><td>Sel et al. (2015)</td></tr>
+        <tr><td>Ventas forzadas de liquidación</td><td style="text-align:center;">−20% a −40% del margen</td><td>Amorim et al. (2014)</td></tr>
+        <tr><td>Desperdicio de perecederos</td><td style="text-align:center;">5% a 10% del volumen</td><td>Claassen (2016)</td></tr>
+        <tr><td>Penalización por faltantes</td><td style="text-align:center;">Variable según canal/contrato</td><td>Solano-Blanco et al. (2022)</td></tr>
       </table>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Alineación ODS</h3>
-      <ul style="font-size:.62em; line-height:1.4;">
-        <li><strong>ODS 9</strong> (Industria, Innovación e Infraestructura): Aplicación de técnicas avanzadas de optimización a la industria colombiana.</li>
-        <li><strong>ODS 12</strong> (Producción y Consumo Responsables): Reducción del desperdicio alimentario mediante planificación óptima.</li>
+      <h3>Alineación con ODS</h3>
+      <ul style="font-size:.61em; line-height:1.45; margin:0 0 10px 0; padding-left:18px;">
+        <li><strong>ODS 9</strong> (Industria e Innovación): investigación de operaciones aplicada a agroindustria nacional.</li>
+        <li><strong>ODS 12</strong> (Producción Responsable): menor merma de proteína animal mediante lot-sizing óptimo.</li>
       </ul>
-      <h3 style="font-size:.78em;">Relevancia Metodológica</h3>
-      <ul style="font-size:.62em; line-height:1.4;">
-        <li>Primer framework que combina <strong>lot-sizing estocástico + coproductos + perecibilidad + metaheurísticas</strong> en la industria avícola.</li>
-        <li>Benchmark reproducible con instancias calibradas con FENAVI/DANE.</li>
+      <h3>Aporte metodológico MIOE</h3>
+      <ul style="font-size:.61em; line-height:1.45; margin:0; padding-left:18px;">
+        <li>Integra <strong>lot-sizing estocástico + coproductos + perecibilidad FIFO + metaheurísticas calibradas</strong>.</li>
+        <li>Benchmark abierto calibrado con series sectoriales FENAVI/DANE.</li>
       </ul>
     </div>
   </div>
-  <div class="takeaway">Idea clave: inventario excesivo, liquidaciones y desperdicio son costos evitables con mejor planificación — y alinean el estudio con los ODS 9 y 12.</div>
+  <div class="takeaway">Idea clave: inventario excesivo, liquidaciones y desperdicio son costos evitables con mejor planificación — alineados con los ODS 9 y 12.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
 </section>
 
@@ -232,22 +403,25 @@
   <div class="eyebrow">Acto I · El problema</div>
   <h2>4. Tres hipótesis falsables sobre el valor de optimizar</h2>
   <aside class="notes">Presento las tres hipótesis una a una: aparecen como fragmentos para dosificar. No leo los porcentajes; los uso para mostrar el contraste entre columnas v1 y v2. El mensaje central, que revelo con el último fragmento, es que el valor de optimizar depende del régimen económico: en v1 el baseline empata, en v2 las mejoras se confirman con potencia 1.000. (~90 s)</aside>
-  <div class="card" style="margin-bottom:10px;">
-    <p style="font-style:italic;font-size:.78em;">¿Cómo optimizar la planificación de producción de coproductos avícolas bajo demanda estocástica, minimizando costos de inventario y maximizando el beneficio?</p>
+  <div class="card" style="margin-bottom:8px; padding:8px 14px;">
+    <p style="font-style:italic; font-size:.70em; margin:0; color:var(--ink);">¿Cómo optimizar la planificación de producción de coproductos avícolas bajo demanda estocástica, minimizando costos de inventario y maximizando el beneficio esperado?</p>
   </div>
-  <div class="hypo fragment"><strong>H1:</strong> La mejor metaheurística mejora Z en ≥ 5% vs baseline <span class="pill no">v1: No (0.6%–1.1%)</span> <span class="pill ok">v2: Soportada (20%–21%, p&lt;10⁻⁴)</span></div>
-  <div class="hypo fragment"><strong>H2:</strong> GA-SA alcanza gap ≤ 2% vs mejor metaheurística individual <span class="pill ok">v1: Sí (-0.02%)</span> <span class="pill ok">v2: Sí (+0.54%)</span></div>
-  <div class="hypo fragment"><strong>H3:</strong> Reducción de inventario ≥ 15% (endpoint primario: inventario promedio) <span class="pill no">v1: No (12%–17%)</span> <span class="pill ok">v2: Soportada (28%–31%, p&lt;10⁻⁴)</span></div>
-  <div class="card fragment" style="margin-top:8px;">
-    <p style="font-size:.6em;margin:0;"><strong>Hallazgo central:</strong> el valor de la optimización depende del régimen económico. Régimen v1 (demanda &gt; capacidad, setup marginal): una regla trivial es casi óptima. Régimen operativo v2 (setup costoso, holgura, demanda volátil): las mejoras hipotetizadas se confirman con potencia 1.000.</p>
-  </div>
-  <div class="card" style="margin-top:10px;">
-    <h3 style="margin-top:0;font-size:.82em;">Lectura metodológica</h3>
-    <ul style="font-size:.68em;">
-      <li><strong>Baseline:</strong> comparador de impacto operativo/negocio.</li>
-      <li><strong>CBC exacto:</strong> comparador técnico de calidad (gap).</li>
-      <li>Objetivo: escalar con buena calidad, no superar al exacto.</li>
-    </ul>
+  <div class="hypo fragment"><strong>H1 (Beneficio):</strong> Mejor MH supera al baseline en \(\ge 5\%\) en \(Z\) <span class="pill no">v1: No (+0.6%–1.1%)</span> <span class="pill ok">v2: Soportada (+20.2%–20.8%, p&lt;10⁻⁴)</span></div>
+  <div class="hypo fragment"><strong>H2 (Hibridación):</strong> GA-SA alcanza gap \(\le 2\%\) vs. mejor MH individual <span class="pill ok">v1: Sí (−0.02%)</span> <span class="pill ok">v2: Sí (+0.54%)</span></div>
+  <div class="hypo fragment"><strong>H3 (Inventario):</strong> Reducción \(\ge 15\%\) en inventario promedio <span class="pill no">v1: No (−12% a −17%, NS)</span> <span class="pill ok">v2: Soportada (−28.3% a −31.0%, p&lt;10⁻⁴)</span></div>
+  <div class="grid2 fragment" style="margin-top:6px;">
+    <div class="callout" style="padding:9px 12px;">
+      <h3 style="font-size:.70em; margin-bottom:3px;">Hallazgo estructural</h3>
+      <p style="font-size:.57em; margin:0; line-height:1.38;">El valor de optimizar depende del <strong>régimen económico</strong>: con demanda &gt; capacidad y setup marginal (v1), producir a tope es casi óptimo; con setup costoso, holgura y volatilidad (v2), H1 y H3 se confirman con <strong>potencia 1.000</strong>.</p>
+    </div>
+    <div class="card" style="padding:9px 12px;">
+      <h3 style="font-size:.70em; margin-bottom:3px;">Doble comparador experimental</h3>
+      <ul style="font-size:.57em; margin:0; padding-left:16px; line-height:1.38;">
+        <li><strong>Baseline constructivo:</strong> mide impacto operativo de negocio.</li>
+        <li><strong>CBC exacto (branch-and-cut):</strong> certifica optimalidad (gap técnico).</li>
+        <li>Meta MH: respuesta <em>anytime</em> en segundos y escalabilidad anual.</li>
+      </ul>
+    </div>
   </div>
   <div class="takeaway">Idea clave: las mismas tres hipótesis se contrastan en dos regímenes económicos — y el veredicto cambia con el régimen.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
@@ -259,158 +433,161 @@
   <h2>5. Objetivos: formular, resolver, calibrar y validar en dos campañas</h2>
   <aside class="notes">Recorro los cinco objetivos específicos como un pipeline: formular, implementar, calibrar, comparar y validar. Me detengo en OE4 porque introduce las dos campañas con presupuesto igualado, que es lo distintivo. La idea a transmitir es que todo el flujo, del modelo formal a la validación estadística, es reproducible. (~60 s)</aside>
   <div class="card" style="margin-bottom:10px;">
-    <h3 style="margin-top:0;">Objetivo General</h3>
-    <p style="font-size:.75em;">Desarrollar un modelo de optimización para la planificación de coproductos en la industria avícola colombiana, resuelto mediante metaheurísticas.</p>
+    <h3>Objetivo General</h3>
+    <p style="font-size:.72em; margin:0; color:var(--ink);">Desarrollar un modelo de optimización estocástica para la planificación de coproductos en la industria avícola colombiana, resuelto y evaluado mediante metaheurísticas calibradas.</p>
   </div>
   <div class="grid2">
-    <div>
-      <div class="card" style="margin-bottom:6px;"><p style="font-size:.68em;margin:0;"><strong>OE1.</strong> Formular un modelo MILP multi-periodo con lot-sizing estocástico.</p></div>
-      <div class="card" style="margin-bottom:6px;"><p style="font-size:.68em;margin:0;"><strong>OE2.</strong> Implementar GA, SA, DE y el híbrido GA-SA.</p></div>
-      <div class="card" style="margin-bottom:6px;"><p style="font-size:.68em;margin:0;"><strong>OE3.</strong> Calibrar hiperparámetros con Optuna (TPE).</p></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card"><p style="font-size:.65em; margin:0;"><strong>OE1 (Formular):</strong> Modelo MILP estocástico de dos etapas con coproducción, setup, lote mínimo y perecibilidad FIFO.</p></div>
+      <div class="card"><p style="font-size:.65em; margin:0;"><strong>OE2 (Implementar):</strong> GA, SA, DE y el híbrido memético GA-SA sobre un cromosoma y decodificador común.</p></div>
+      <div class="card"><p style="font-size:.65em; margin:0;"><strong>OE3 (Calibrar):</strong> Ajuste bayesiano de hiperparámetros con Optuna/TPE por régimen económico.</p></div>
     </div>
-    <div>
-      <div class="card" style="margin-bottom:6px;"><p style="font-size:.68em;margin:0;"><strong>OE4.</strong> Comparar rendimiento en dos campañas: 9 instancias × 30 semillas (v1) y 30 instancias × 6 semillas con presupuesto igualado (v2).</p></div>
-      <div class="card" style="margin-bottom:6px;"><p style="font-size:.68em;margin:0;"><strong>OE5.</strong> Validar con datos FENAVI/DANE y análisis de sensibilidad.</p></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card"><p style="font-size:.65em; margin:0;"><strong>OE4 (Comparar):</strong> Evaluación bloqueada en dos campañas — diagnóstica v1 (9×30) y confirmatoria v2 (30×6, presupuesto igualado).</p></div>
+      <div class="card"><p style="font-size:.65em; margin:0;"><strong>OE5 (Validar):</strong> Contrastación con series FENAVI/DANE y análisis de sensibilidad paramétrica multi-instancia.</p></div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: del modelo formal (OE1) a la validación estadística (OE5), un pipeline completo y reproducible.</div>
+  <div class="takeaway">Idea clave: del modelo formal (OE1) a la validación estadística (OE5), un pipeline computacional 100% trazable y reproducible.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
 </section>
 
 <!-- S7: MARCO TEÓRICO -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section>
   <div class="eyebrow">Acto I · El problema</div>
   <h2>6. Coproducción + perecibilidad + estocasticidad: un CLSP NP-hard</h2>
   <aside class="notes">Fundamento por qué el problema es un CLSP estocástico NP-hard: coproducción, perecibilidad y estocasticidad de forma simultánea. Sitúo las metaheurísticas por familia — trayectoria, población e híbridos. El punto que quiero que quede grabado: su valor no es vencer a CBC sino el comportamiento anytime y la escalabilidad al tamaño industrial. (~90 s)</aside>
-  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+  <div class="grid3">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Producción Conjunta</h3>
-      <ul style="font-size:.60em; line-height:1.35;">
-        <li>Despiece genera <strong>P coproductos</strong> en <strong>proporciones fijas</strong> &alpha;<sub>p</sub>.</li>
-        <li>Decisión sobre un corte implica producción de todos los demás.</li>
-        <li>Clasificación OR: <em>mezcla multi-producto con restricciones de co-producción</em> (Gicquel &amp; Miègeville, 2017).</li>
+      <h3>Producción Conjunta</h3>
+      <ul style="font-size:.58em; line-height:1.38; margin:0; padding-left:16px;">
+        <li>El despiece genera <strong>\(P\) formas de corte</strong> en proporciones anatómicas \(\alpha_p\).</li>
+        <li>Activar un lote acopla la oferta de todos los cortes.</li>
+        <li><em>Multi-product lot-sizing con co-producción</em> (Gicquel &amp; Miègeville, 2017).</li>
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">CLSP Estocástico + Perecibilidad</h3>
-      <ul style="font-size:.60em; line-height:1.35;">
-        <li><strong>NP-hard</strong> demostrado formalmente (Florian et al. 1980; Bitran &amp; Yanasse 1982).</li>
-        <li>Extensión estocástica preserva NP-hardness (Rahmani et al. 2025).</li>
-        <li>Variables: setup binario y<sub>t</sub>, lote continuo q<sub>t</sub>, inventario I<sub>ptω</sub>.</li>
-        <li><strong>Perecibilidad:</strong> vida útil L<sub>p</sub> con política FIFO (Entrup et al. 2005).</li>
+      <h3>CLSP Estocástico + FIFO</h3>
+      <ul style="font-size:.58em; line-height:1.38; margin:0; padding-left:16px;">
+        <li><strong>NP-hard</strong> demostrado (Florian et al., 1980; Bitran &amp; Yanasse, 1982).</li>
+        <li>La extensión estocástica con lote mínimo preserva NP-hardness (Rahmani et al., 2025).</li>
+        <li>Vida útil finita \(L_p\) bajo despacho FIFO (Entrup et al., 2005).</li>
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Prog. Estocástica 2 Etapas</h3>
-      <ul style="font-size:.60em; line-height:1.35;">
-        <li><strong>1ª etapa</strong> (<em>here-and-now</em>): setup y<sub>t</sub> y producción q<sub>t</sub>.</li>
-        <li><strong>2ª etapa</strong> (<em>wait-and-see</em>): ventas v<sub>ptω</sub>, inventario I<sub>ptω</sub> por escenario &omega; &in; &Omega;.</li>
-        <li>F.O.: maximizar <strong>beneficio esperado</strong> sobre todos los escenarios (Birge &amp; Louveaux, 2011).</li>
+      <h3>Prog. Estocástica 2 Etapas</h3>
+      <ul style="font-size:.58em; line-height:1.38; margin:0; padding-left:16px;">
+        <li><strong>1ª etapa</strong> (<em>here-and-now</em>): setup \(y_t\) y tamaño de lote \(q_t\).</li>
+        <li><strong>2ª etapa</strong> (<em>wait-and-see</em>): ventas \(v_{pt\omega}\), inventario \(I_{pt\omega}\) y faltantes \(u_{pt\omega}\).</li>
+        <li>Maximiza \(\mathbb{E}_\omega[Z]\) sobre \(\omega \in \Omega\) (Birge &amp; Louveaux, 2011).</li>
       </ul>
     </div>
   </div>
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+  <div class="grid2" style="margin-top:10px;">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Metaheurísticas (Clasificación)</h3>
-      <ul style="font-size:.60em; line-height:1.35;">
-        <li><strong>Trayectoria</strong> (SA): intensificación local, aceptación probabilística de Boltzmann.</li>
-        <li><strong>Población</strong> (GA, DE): diversificación global, operadores evolutivos.</li>
-        <li><strong>Híbridos meméticos</strong> (GA-SA): exploración GA + explotación SA cada <em>k</em> generaciones.</li>
+      <h3>Taxonomía de Metaheurísticas Evaluadas</h3>
+      <ul style="font-size:.58em; line-height:1.38; margin:0; padding-left:16px;">
+        <li><strong>Trayectoria única (SA):</strong> intensificación local con criterio de Metropolis.</li>
+        <li><strong>Poblacionales (GA, DE):</strong> recombinación cromosómica y mutación diferencial continua.</li>
+        <li><strong>Memética (GA-SA):</strong> exploración global GA + refinamiento local SA sobre élite.</li>
       </ul>
     </div>
     <div class="callout">
-      <h3 style="margin-top:0;font-size:.78em;">Justificación del enfoque</h3>
-      <p style="font-size:.60em; line-height:1.35; margin:0;">Lote mínimo + setup + perecibilidad + estocasticidad: el problema es formalmente <strong>NP-hard</strong> (Mahdieh et al. 2018). En los tamaños estudiados (hasta ≈58,000 variables) CBC certifica el óptimo en segundos (small/medium) y hasta ~3 min (large); el valor de las metaheurísticas está en su comportamiento <em>anytime</em> (99% del óptimo en segundos), su escalabilidad al tamaño industrial real (52 periodos × 500 escenarios) y su flexibilidad para extensiones no lineales o multi-objetivo.</p>
+      <h3>Rol frente al solver exacto (CBC)</h3>
+      <p style="font-size:.58em; line-height:1.38; margin:0;">En horizontes cortos/medianos (hasta 57,840 variables), CBC certifica el óptimo exacto (2–159 s) y sirve como <strong>patrón oro para medir el gap</strong>. En escala anual (52 semanas × ≥150 escenarios, &gt;250,000 variables) o extensiones no lineales, el MILP equivalente determinista se degrada y las metaheurísticas entregan planes <em>anytime</em> en segundos.</p>
     </div>
   </div>
-  <div class="takeaway">Idea clave: el valor de las metaheurísticas no es vencer a CBC, sino su comportamiento anytime y su escalabilidad al tamaño industrial.</div>
+  <div class="takeaway">Idea clave: CBC actúa como patrón oro para auditar calidad; el rol operativo de las metaheurísticas es su respuesta anytime y escalabilidad.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
 </section>
 
 <!-- S8: ESTADO DEL ARTE -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section>
   <div class="eyebrow">Acto I · El problema</div>
   <h2>7. Ningún trabajo previo integra las cuatro dimensiones con coproductos</h2>
   <aside class="notes">Resumo la búsqueda sistemática en Scopus: ocho queries, 478 resultados, solo 13 en la intersección directa. Señalo que Q7 dio cero, lo que confirma el vacío. El argumento de brecha, que es mi cierre: ninguno de esos trabajos combina las cuatro dimensiones con coproductos, y eso es lo que llena la tesis. (~75 s)</aside>
-  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px;">
-    <p style="font-size:.58em; margin:0;"><strong>Búsqueda sistemática Scopus (feb. 2026):</strong> 8 queries temáticas → 478 resultados → <strong>13 papers</strong> en la intersección directa.</p>
-    <p style="font-size:.52em; margin:0; color:var(--muted);"><em>Q7 (reviews multi-product lot-sizing estocástico) = 0 resultados.</em></p>
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+    <p style="font-size:.58em; margin:0;"><strong>Revisión sistemática Scopus (feb. 2026):</strong> 8 ecuaciones de búsqueda → 478 documentos → <strong>13 estudios</strong> cercanos.</p>
+    <p style="font-size:.52em; margin:0; color:var(--accent); font-weight:600;">Q7 (reviews de lot-sizing multi-producto estocástico) = 0 resultados</p>
   </div>
   <div class="grid2">
-    <div class="card" style="padding:8px;">
-      <h3 style="margin-top:0; font-size:.70em;">Queries Scopus y Resultados</h3>
-      <table style="font-size:.52em; width:100%; border-collapse:collapse;">
-        <tr style="border-bottom:1px solid #ccc;"><th style="text-align:center;">Q</th><th>Tema</th><th style="text-align:center;">#</th></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q1</td><td>Lot-sizing estocástico + NP-hard</td><td style="text-align:center;">9</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q2</td><td>MH + Setup estocástico</td><td style="text-align:center;">11</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q3</td><td>Perecibilidad + Lot-sizing</td><td style="text-align:center;">20</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q4</td><td>Optimización avícola/cárnica</td><td style="text-align:center;">186</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q5</td><td>Prog. estocástica + MH</td><td style="text-align:center;">218</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q6</td><td>CLSP + Complejidad</td><td style="text-align:center;">30</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td style="text-align:center;">Q7</td><td>Reviews multi-product estocástico</td><td style="text-align:center;font-weight:700;color:var(--muted);">0</td></tr>
-        <tr><td style="text-align:center;">Q8</td><td>Lote mínimo + Prog. entera</td><td style="text-align:center;">4</td></tr>
-        <tr style="border-top:2px solid var(--primary);"><td></td><td><strong>Total</strong></td><td style="text-align:center;"><strong>478</strong></td></tr>
+    <div class="card" style="padding:8px 12px;">
+      <h3 style="font-size:.70em;">Ecuaciones de búsqueda en Scopus</h3>
+      <table style="font-size:.52em;">
+        <tr><th style="text-align:center;">ID</th><th style="text-align:left;">Foco temático</th><th style="text-align:center;">Docs</th></tr>
+        <tr><td style="text-align:center;">Q1</td><td>Lot-sizing estocástico + NP-hard</td><td style="text-align:center;">9</td></tr>
+        <tr><td style="text-align:center;">Q2</td><td>Metaheurísticas + setup estocástico</td><td style="text-align:center;">11</td></tr>
+        <tr><td style="text-align:center;">Q3</td><td>Perecibilidad + lot-sizing</td><td style="text-align:center;">20</td></tr>
+        <tr><td style="text-align:center;">Q4</td><td>Optimización avícola / cárnica</td><td style="text-align:center;">186</td></tr>
+        <tr><td style="text-align:center;">Q5</td><td>Programación estocástica + MH</td><td style="text-align:center;">218</td></tr>
+        <tr><td style="text-align:center;">Q6</td><td>CLSP + complejidad computacional</td><td style="text-align:center;">30</td></tr>
+        <tr><td style="text-align:center;">Q7</td><td>Reviews multi-producto estocástico</td><td style="text-align:center; font-weight:700; color:var(--accent);">0</td></tr>
+        <tr><td style="text-align:center;">Q8</td><td>Lote mínimo + programación entera</td><td style="text-align:center;">4</td></tr>
+        <tr style="border-top:2px solid var(--primary);"><td></td><td><strong>Total tamizado</strong></td><td style="text-align:center;"><strong>478</strong></td></tr>
       </table>
     </div>
-    <div>
-      <table style="font-size:.50em; width:100%; border-collapse:collapse;">
-        <tr style="border-bottom:1px solid #ccc;"><th>Autor</th><th>Año</th><th>Enfoque</th><th>Vacío</th></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Solano-Blanco et al.</td><td>2022</td><td>MILP estocástico avícola</td><td>Sin MH</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Akbari-Aghghaleh et al.</td><td>2025</td><td>GA-SA SC avícola</td><td>Determinista</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Tahraoui et al.</td><td>2025</td><td>MILP CPLEX avícola</td><td>Sin MH</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Rahmani et al.</td><td>2025</td><td>Híbrido CLSP estoc.</td><td>No avícola</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>Claassen</td><td>2016</td><td>Lot-sizing + decay FPI</td><td>Determinista</td></tr>
-        <tr><td>Slama et al.</td><td>2021</td><td>GA + Monte Carlo CLSP</td><td>Sin coprod.</td></tr>
-      </table>
-      <div class="callout" style="margin-top:8px; padding:8px 12px;">
-        <h3 style="margin-top:0; font-size:.68em;">Brecha central</h3>
-        <p style="font-size:.58em; margin:0;">Solo <strong>2.7% de 478 papers</strong> (13) tocan simultáneamente lot-sizing estocástico + perecibilidad + MH + avícola. <strong>Ninguno</strong> combina las 4 dimensiones con coproductos.</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card" style="padding:8px 12px;">
+        <h3 style="font-size:.70em;">Trabajos más cercanos y vacío</h3>
+        <table style="font-size:.51em;">
+          <tr><th style="text-align:left;">Autor</th><th>Año</th><th style="text-align:left;">Enfoque</th><th style="text-align:left;">Dimensión ausente</th></tr>
+          <tr><td>Solano-Blanco et al.</td><td>2022</td><td>MILP estocástico avícola</td><td>Sin metaheurísticas</td></tr>
+          <tr><td>Akbari-Aghghaleh et al.</td><td>2025</td><td>GA-SA cadena avícola</td><td>Determinista / sin despiece</td></tr>
+          <tr><td>Tahraoui et al.</td><td>2025</td><td>MILP CPLEX avícola</td><td>Sin metaheurísticas</td></tr>
+          <tr><td>Rahmani et al.</td><td>2025</td><td>Híbrido CLSP estocástico</td><td>Sin coproductos avícolas</td></tr>
+          <tr><td>Claassen</td><td>2016</td><td>Lot-sizing + perecibilidad</td><td>Determinista</td></tr>
+          <tr><td>Slama et al.</td><td>2021</td><td>GA + Monte Carlo CLSP</td><td>Sin coproducción fija</td></tr>
+        </table>
+      </div>
+      <div class="callout" style="padding:9px 12px;">
+        <h3 style="font-size:.68em; margin-bottom:2px;">Brecha científica identificada</h3>
+        <p style="font-size:.56em; margin:0;">Solo el <strong>2.7% de 478 artículos</strong> (13) aborda la intersección parcial, y <strong>ninguno</strong> modela simultáneamente coproductos anatómicos, perecibilidad FIFO, demanda estocástica y comparación controlada de metaheurísticas.</p>
       </div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: 13 de 478 papers rozan la intersección; la combinación completa con coproductos es la brecha que llena esta tesis.</div>
+  <div class="takeaway">Idea clave: 13 de 478 artículos rozan la intersección; integrar las cuatro dimensiones con coproductos es el aporte original de la tesis.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto I · El problema</span></div>
 </section>
 
 <!-- DIVISORIA II -->
-<section class="divider" data-background-color="#1E3A5F" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section class="divider" data-background-color="#1E3A5F">
   <div class="act-roman">II</div>
+  <div class="act-rule"></div>
   <h2>Modelo y algoritmos</h2>
-  <p>«Un MILP estocástico y cuatro metaheurísticas sobre el mismo decodificador».</p>
+  <p>«Un MILP estocástico de dos etapas y cuatro metaheurísticas sobre el mismo decodificador».</p>
 </section>
 
 <!-- S9: MODELO MATEMÁTICO -->
 <section>
   <div class="eyebrow">Acto II · Modelo y algoritmos</div>
   <h2>8. Un MILP estocástico de dos etapas maximiza el beneficio esperado</h2>
-  <aside class="notes">Presento la función objetivo sin recitar cada término: maximizar el beneficio esperado sobre los escenarios. El punto conceptual clave es la estructura de dos etapas: setup y lote se deciden antes de conocer la demanda (here-and-now) y ventas e inventario se ajustan después. Menciono las dimensiones de las instancias para dar escala, sin detenerme en cada número. (~90 s)</aside>
-  <div class="card" style="margin-bottom:8px;">
-    <p style="font-size:.72em;"><strong>Función Objetivo:</strong> Maximizar beneficio esperado</p>
-    <p style="font-size:.78em;text-align:center;">\(\max Z = \frac{1}{|\Omega|}\sum_{\omega}\left[\sum_{p,t} r_p \cdot v_{pt\omega} - \sum_t (c_{prod} \cdot q_t + c_{setup} \cdot y_t) - \sum_{p,t} c_{inv} \cdot I_{pt\omega}\right]\)</p>
+  <aside class="notes">Presento la función objetivo completa con sus cuatro términos económicos: ingresos por ventas, costos de producción y setup de primera etapa, costo de mantener inventario y penalización por demanda insatisfecha. El punto conceptual clave es la estructura de dos etapas: setup y lote se deciden antes de conocer la demanda (here-and-now) y ventas, inventario y faltantes se ajustan por escenario. (~90 s)</aside>
+  <div class="card" style="margin-bottom:10px; padding:9px 14px;">
+    <p style="font-size:.64em; margin:0 0 4px 0;"><strong>Función objetivo (equivalente determinista sobre escenarios \(\omega \in \Omega\)):</strong></p>
+    <p style="font-size:.70em; text-align:center; margin:2px 0; color:var(--ink);">\(\max Z = \frac{1}{|\Omega|}\sum_{\omega \in \Omega}\left[\sum_{p,t} r_p \, v_{pt\omega} - \sum_t \left(c^{prod} q_t + c^{setup} y_t\right) - \sum_{p,t} c^{inv}_p \, I_{pt\omega} - \sum_{p,t} c^{pen}_p \, u_{pt\omega}\right]\)</p>
   </div>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Restricciones clave</h3>
-      <ul style="font-size:.75em; line-height: 1.3;">
-        <li style="margin-bottom:6px;">Coproducción: \(x_{pt} = \alpha_p \cdot q_t\)</li>
-        <li style="margin-bottom:6px;">Setup: \(q_t \leq Q^{max} \cdot y_t\)</li>
-        <li style="margin-bottom:6px;">Lote mínimo: \(q_t \geq Q^{min} \cdot y_t\)</li>
-        <li style="margin-bottom:6px;">Balance: \(I_{pt\omega} = I_{p,t-1,\omega} + x_{pt} - v_{pt\omega}\)</li>
-        <li>Perecibilidad: FIFO con vida útil \(L_p\)</li>
+      <h3>Restricciones estructurales</h3>
+      <ul style="font-size:.65em; line-height:1.45; margin:0; padding-left:18px;">
+        <li><strong>Coproducción anatómica:</strong> \(x_{pt} = \alpha_p \cdot q_t\)</li>
+        <li><strong>Activación y capacidad:</strong> \(Q^{\min} y_t \le q_t \le Q^{\max} y_t,\; y_t \in \{0,1\}\)</li>
+        <li><strong>Balance de inventario:</strong> \(I_{pt\omega} = I_{p,t-1,\omega} + x_{pt} - v_{pt\omega} - d^{exp}_{pt\omega}\)</li>
+        <li><strong>Cobertura de demanda:</strong> \(v_{pt\omega} + u_{pt\omega} = D_{pt\omega}\)</li>
+        <li><strong>Perecibilidad FIFO:</strong> caducidad explícita tras \(L_p\) periodos</li>
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Dimensiones</h3>
-      <table style="font-size:.64em;width:100%;">
-        <tr><th>Tamaño</th><th>T (v1 / v2)</th><th>Formas</th><th>|Ω|</th><th></th></tr>
-        <tr><td>Small</td><td>12 / 12</td><td>6</td><td>20 / 20</td><td></td></tr>
-        <tr><td>Medium</td><td>12 / 18</td><td>6</td><td>50 / 50</td><td></td></tr>
-        <tr><td>Large</td><td>24 / 24</td><td>8</td><td>100 / 100</td><td></td></tr>
-        <tr><td colspan="5" style="font-size:.9em;color:#555;">4,416–57,840 variables (medido en CBC); v2 añade parvada mixta y setup 50M</td></tr>
+      <h3>Escala de las instancias (39 instancias)</h3>
+      <table style="font-size:.62em;">
+        <tr><th style="text-align:left;">Estrato</th><th style="text-align:center;">\(T\) (v1 / v2)</th><th style="text-align:center;">Formas \(P\)</th><th style="text-align:center;">Escenarios \(|\Omega|\)</th></tr>
+        <tr><td><strong>Small</strong></td><td style="text-align:center;">12 / 12</td><td style="text-align:center;">6</td><td style="text-align:center;">20 / 20</td></tr>
+        <tr><td><strong>Medium</strong></td><td style="text-align:center;">12 / 18</td><td style="text-align:center;">6</td><td style="text-align:center;">50 / 50</td></tr>
+        <tr><td><strong>Large</strong></td><td style="text-align:center;">24 / 24</td><td style="text-align:center;">8</td><td style="text-align:center;">100 / 100</td></tr>
       </table>
+      <p class="small" style="margin:8px 0 0;"><strong>4,416 a 57,840 variables</strong> medidas en CBC. La campaña v2 incorpora parvada mixta (30/50/20) y setup operativo de 50M COP/día.</p>
     </div>
   </div>
-  <div class="takeaway">Idea clave: setup y lote se deciden antes de conocer la demanda; el modelo optimiza su valor esperado sobre los escenarios.</div>
+  <div class="takeaway">Idea clave: setup y lote se deciden antes de observar la demanda; la segunda etapa absorbe ventas, inventario y faltantes por escenario.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto II · Modelo y algoritmos</span></div>
 </section>
 
@@ -419,339 +596,262 @@
   <div class="eyebrow">Acto II · Modelo y algoritmos</div>
   <h2>9. Cuatro estrategias de búsqueda: población, trayectoria e hibridación</h2>
   <aside class="notes">Uso las cuatro animaciones para dar intuición visual de cada estrategia sin fórmulas: población en GA y DE, trayectoria con enfriamiento en SA, e hibridación en GA-SA. El objetivo es que el jurado vea cómo cada una recorre el paisaje de fitness. Cierro subrayando que las cuatro compiten sobre el mismo problema y en igualdad de condiciones. (~75 s)</aside>
-  <div class="grid4" style="gap:6px;grid-template-rows:1fr 1fr;">
-    <div class="card gif" style="padding:5px;"><h3 style="margin:0 0 2px;font-size:.78em;">GA</h3><img src="figuras/intuicion_ga.gif" alt="GIF GA" style="max-height:150px;" onerror="this.style.display='none'"><p style="margin:2px 0 0;font-size:.55em;">Población → selección → cruce → mutación.</p></div>
-    <div class="card gif" style="padding:5px;"><h3 style="margin:0 0 2px;font-size:.78em;">SA</h3><img src="figuras/intuicion_sa.gif" alt="GIF SA" style="max-height:150px;" onerror="this.style.display='none'"><p style="margin:2px 0 0;font-size:.55em;">Trayectoria con enfriamiento: T₀→T<sub>min</sub>.</p></div>
-    <div class="card gif" style="padding:5px;"><h3 style="margin:0 0 2px;font-size:.78em;">DE</h3><img src="figuras/intuicion_de.gif" alt="GIF DE" style="max-height:150px;" onerror="this.style.display='none'"><p style="margin:2px 0 0;font-size:.55em;">Mutación: v = x<sub>r1</sub> + F·(x<sub>r2</sub> − x<sub>r3</sub>).</p></div>
-    <div class="card gif" style="padding:5px;"><h3 style="margin:0 0 2px;font-size:.78em;">GA-SA (Híbrido)</h3><img src="figuras/intuicion_ga_sa.gif" alt="GIF GA-SA" style="max-height:150px;" onerror="this.style.display='none'"><p style="margin:2px 0 0;font-size:.55em;">GA global + SA local cada <em>k</em> generaciones.</p></div>
+  <div class="grid4" style="gap:8px;">
+    <div class="card gif" style="padding:6px 10px;">
+      <h3 style="margin-bottom:3px;">GA (Algoritmo Genético)</h3>
+      <img src="figuras/intuicion_ga.gif" alt="Intuición GA" style="max-height:142px;" onerror="this.style.display='none'">
+      <p style="margin:4px 0 0; font-size:.54em;">Torneo + cruce uniforme en \(y_t\) / BLX en \(q_t\) + mutación.</p>
+    </div>
+    <div class="card gif" style="padding:6px 10px;">
+      <h3 style="margin-bottom:3px;">SA (Recocido Simulado)</h3>
+      <img src="figuras/intuicion_sa.gif" alt="Intuición SA" style="max-height:142px;" onerror="this.style.display='none'">
+      <p style="margin:4px 0 0; font-size:.54em;">Trayectoria con enfriamiento \(T_0 \to T_{\min}\) y reinicios en v2.</p>
+    </div>
+    <div class="card gif" style="padding:6px 10px;">
+      <h3 style="margin-bottom:3px;">DE (Evolución Diferencial)</h3>
+      <img src="figuras/intuicion_de.gif" alt="Intuición DE" style="max-height:142px;" onerror="this.style.display='none'">
+      <p style="margin:4px 0 0; font-size:.54em;">Mutación vectorial \(\mathbf{v} = \mathbf{x}_{r1} + F(\mathbf{x}_{r2} - \mathbf{x}_{r3})\) + cruce binomial.</p>
+    </div>
+    <div class="card gif" style="padding:6px 10px;">
+      <h3 style="margin-bottom:3px;">GA-SA (Híbrido Memético)</h3>
+      <img src="figuras/intuicion_ga_sa.gif" alt="Intuición GA-SA" style="max-height:142px;" onerror="this.style.display='none'">
+      <p style="margin:4px 0 0; font-size:.54em;">Exploración global GA + intensificación SA sobre élite cada \(k\) gen.</p>
+    </div>
   </div>
-  <div class="takeaway">Idea clave: cuatro mecanismos de búsqueda distintos compiten sobre el mismo problema y en igualdad de condiciones.</div>
+  <div class="takeaway">Idea clave: cuatro mecanismos de búsqueda distintos compiten sobre exactamente la misma representación y función de evaluación.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto II · Modelo y algoritmos</span></div>
 </section>
 
 <!-- S11: CODIFICACIÓN -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section>
   <div class="eyebrow">Acto II · Modelo y algoritmos</div>
   <h2>10. Un cromosoma y un decodificador comunes hacen justa la comparación</h2>
-  <aside class="notes">Explico que las cuatro metaheurísticas comparten la misma representación y el mismo decodificador greedy, lo que hace justa la comparación: medimos el algoritmo de búsqueda, no diferencias de implementación. Recorro rápido los cinco pasos del decodificador, deteniéndome en la reparación de factibilidad. El punto clave es la equidad metodológica. (~75 s)</aside>
-  <p style="font-size:.58em; margin:-10px 0 10px 0; color:var(--primary);"><strong>Aplicación Universal:</strong> Este esquema y decodificador es utilizado de manera idéntica por GA, SA, DE y GA-SA.</p>
+  <aside class="notes">Explico que las cuatro metaheurísticas comparten la misma representación de primera etapa y el mismo decodificador greedy vectorizado, lo que hace justa la comparación: medimos el motor de búsqueda, no atajos de implementación. Recorro los cinco pasos reales del código: reparación de cotas de lote, coproducción, asignación greedy con tope newsvendor, simulación FIFO con vencimiento y cálculo de esperanza. (~75 s)</aside>
+  <p style="font-size:.56em; margin:0 0 8px 0; color:var(--primary);"><strong>Equidad experimental:</strong> GA, SA, DE y GA-SA operan exactamente sobre el mismo genotipo \((y, q)\) y el mismo decodificador vectorizado en NumPy.</p>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.85em;">1. Estructura del Cromosoma (Genotipo)</h3>
-      <p style="font-size:.60em; margin-bottom:5px; line-height:1.3;">Vector unificado de <strong>2T genes</strong> (dos puntos de decisión por cada uno de los \(T\) periodos). Combina variables de setup binarias (<span style="font-family:monospace;">y<sub>t</sub></span>) y tamaño de lote continuas (<span style="font-family:monospace;">q<sub>t</sub></span>):</p>
-      <div style="display:flex; justify-content:center; gap:3px; margin: 15px 0;">
-        <div style="padding:6px 10px; border:2px solid var(--primary); background:#E8EEF5; border-radius:4px; font-family:monospace; font-size:.7em;">y₁</div>
-        <div style="padding:6px 10px; border:2px solid var(--primary); background:#E8EEF5; border-radius:4px; font-family:monospace; font-size:.7em;">y₂</div>
-        <div style="padding:6px 10px; border:2px dashed #64748b; font-size:.7em;">...</div>
-        <div style="padding:6px 10px; border:2px solid var(--primary); background:#E8EEF5; border-radius:4px; font-family:monospace; font-size:.7em;">y<sub>T</sub></div>
-        <div style="padding:6px 10px; border:2px solid var(--muted); background:#F0F1EF; border-radius:4px; font-family:monospace; font-size:.7em;">q₁</div>
-        <div style="padding:6px 10px; border:2px solid var(--muted); background:#F0F1EF; border-radius:4px; font-family:monospace; font-size:.7em;">q₂</div>
-        <div style="padding:6px 10px; border:2px dashed #64748b; font-size:.7em;">...</div>
-        <div style="padding:6px 10px; border:2px solid var(--muted); background:#F0F1EF; border-radius:4px; font-family:monospace; font-size:.7em;">q<sub>T</sub></div>
+      <h3>1. Genotipo: decisiones de 1ª etapa (\(2T\) genes)</h3>
+      <p style="font-size:.59em; margin:0 0 10px 0; line-height:1.38;">Codifica únicamente las decisiones <em>here-and-now</em>: activación binaria \(y_t \in \{0,1\}\) y tamaño de lote continuo \(q_t\) en cada periodo \(t = 1,\dots,T\):</p>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:4px; margin:12px 0;">
+        <div style="padding:5px 9px; border:2px solid var(--primary); background:var(--primary-soft); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">y₁</div>
+        <div style="padding:5px 9px; border:2px solid var(--primary); background:var(--primary-soft); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">y₂</div>
+        <div style="padding:5px 8px; border:1px dashed var(--muted); border-radius:5px; font-size:.66em;">…</div>
+        <div style="padding:5px 9px; border:2px solid var(--primary); background:var(--primary-soft); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">y<sub>T</sub></div>
+        <div style="padding:5px 9px; border:2px solid var(--muted); background:var(--surface-alt); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">q₁</div>
+        <div style="padding:5px 9px; border:2px solid var(--muted); background:var(--surface-alt); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">q₂</div>
+        <div style="padding:5px 8px; border:1px dashed var(--muted); border-radius:5px; font-size:.66em;">…</div>
+        <div style="padding:5px 9px; border:2px solid var(--muted); background:var(--surface-alt); border-radius:5px; font-family:monospace; font-size:.66em; font-weight:700;">q<sub>T</sub></div>
       </div>
-      <p style="font-size:.55em; margin:0;">Restricciones físicas mapeadas a cotas: <strong>q<sub>t</sub> ∈ [Q<sup>min</sup>, Q<sup>max</sup>]</strong>.</p>
+      <p class="small" style="margin:6px 0 0;">Reduce un MILP de hasta 57,840 variables a un vector compacto de \(2T \in [24, 48]\) variables de decisión.</p>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;font-size:.85em;">2. Decodificador Greedy (Fenotipo)</h3>
-      <ol style="font-size:.65em; padding-left:20px;">
-        <li><strong style="color:var(--primary);">Reparación factibilidad:</strong> Forzar <span style="font-family:monospace;">y<sub>t</sub> = 1</span> si la demanda supera stock disponible.</li>
-        <li><strong style="color:var(--primary);">Balance de Masas:</strong> Calcular coproductos <span style="font-family:monospace;">x<sub>pt</sub> = α<sub>p</sub> · q<sub>t</sub></span> para cada parte.</li>
-        <li><strong style="color:var(--primary);">Simulación Estocástica:</strong> Computar inventario FIFO a través de los <span style="font-family:monospace;">|Ω|</span> escenarios de demanda de la instancia (10–100).</li>
-        <li><strong style="color:var(--primary);">Perecibilidad:</strong> Descartar producto excediendo vida útil <span style="font-family:monospace;">L<sub>p</sub></span> (Desecho).</li>
-        <li><strong style="color:var(--primary);">Fitness:</strong> Esperanza matemática E[Z] de la utilidad neta.</li>
+      <h3>2. Decodificador Greedy Vectorizado (2ª etapa)</h3>
+      <ol style="font-size:.60em; line-height:1.45; margin:0; padding-left:18px;">
+        <li><strong>Reparación de lote:</strong> si \(y_t = 0 \Rightarrow q_t = 0\); si \(y_t = 1 \Rightarrow q_t = \text{clip}(q_t, Q^{\min}, Q^{\max})\).</li>
+        <li><strong>Tope <em>newsvendor</em> (<code>demand_cap</code>):</strong> acota sobreproducción frente al cuantil rentable de demanda.</li>
+        <li><strong>Balance anatómico:</strong> genera oferta disponible \(x_{pt} = \alpha_p \cdot q_t\) por corte (y mezcla de parvada).</li>
+        <li><strong>Despacho FIFO y merma:</strong> asigna ventas por margen en los \(|\Omega|\) escenarios y caduca cohortes con edad \(&gt; L_p\).</li>
+        <li><strong>Fitness exacto de 2ª etapa:</strong> retorna \(\mathbb{E}_\omega[Z]\) con 100% de factibilidad física.</li>
       </ol>
     </div>
   </div>
-  <p style="font-size:.52em; margin-top:12px; text-align:right; color:var(--muted);"><em>Fuentes empíricas: Adaptado de la representación clásica de Lot-Sizing en agroindustrias.</em></p>
-  <div class="takeaway">Idea clave: al compartir representación y decodificador, la comparación mide algoritmos de búsqueda, no diferencias de implementación.</div>
+  <div class="takeaway">Idea clave: al compartir representación y decodificador, toda diferencia observada proviene del mecanismo de búsqueda y su calibración.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto II · Modelo y algoritmos</span></div>
 </section>
 
-<!-- S11b: CROMOSOMA, OPERADORES Y BALANCE (fusión de 10b+10c+10d) -->
+<!-- S11b: CROMOSOMA, OPERADORES Y BALANCE -->
 <section>
   <div class="eyebrow">Acto II · Modelo y algoritmos</div>
-  <h2>11. Vecindades que equilibran exploración y explotación en un espacio de 10³⁵</h2>
+  <h2>11. Vecindades mixtas para navegar un espacio de búsqueda de orden 10³⁵</h2>
   <aside class="notes">Uso el tamaño del espacio de búsqueda, del orden de 10³⁵, para justificar por qué la enumeración exhaustiva es imposible. Explico las vecindades: toggle de setup para saltos estructurales y perturbación de cantidad para ajuste fino, y cómo SA y GA-SA las combinan. La idea a transmitir: el diseño de la vecindad importa tanto como el algoritmo que la recorre. (~75 s)</aside>
-  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
-    <div class="card gif" style="padding:8px;">
-      <h3 style="margin:0 0 4px;font-size:.72em;">Cromosoma s = (y, q)</h3>
-      <img src="figuras/chromosome_build.gif" alt="Construcción del cromosoma" style="width:100%; max-height:230px; object-fit:contain; border-radius:8px; border:1px solid var(--hairline);" onerror="this.style.display='none'">
-      <p style="font-size:.52em; margin:6px 0 0; line-height:1.35;">Codifica solo las decisiones de 1ª etapa: setup \(y_t \in \{0,1\}\) y lote \(q_t \in [Q^{min}, Q^{max}]\). Espacio de búsqueda ≈ 8.7×10³⁵ (T=12): la enumeración exhaustiva es imposible.</p>
+  <div class="grid3">
+    <div class="card gif" style="padding:8px 10px;">
+      <h3>Cromosoma \(s = (y, q)\)</h3>
+      <img src="figuras/chromosome_build.gif" alt="Construcción del cromosoma" style="max-height:195px;" onerror="this.style.display='none'">
+      <p style="font-size:.53em; margin:6px 0 0; line-height:1.36;">Separa estructura binaria \(y_t \in \{0,1\}\) y escala continua \(q_t \in [Q^{\min}, Q^{\max}]\). Espacio discretizado \(\approx 8.7\times 10^{35}\) ya para \(T=12\).</p>
     </div>
-    <div class="card gif" style="padding:8px;">
-      <h3 style="margin:0 0 4px;font-size:.72em;">Operadores de vecindad</h3>
-      <img src="figuras/neighborhood_operators.gif" alt="Operadores de vecindad" style="width:100%; max-height:230px; object-fit:contain; border-radius:8px; border:1px solid var(--hairline);" onerror="this.style.display='none'">
-      <p style="font-size:.52em; margin:6px 0 0; line-height:1.35;">N<sub>toggle</sub> invierte bits de setup (saltos estructurales); N<sub>quantity</sub> perturba cantidades (ajuste fino). N<sub>mixta</sub> los combina probabilísticamente — usado por <strong>SA</strong> y <strong>GA-SA</strong>.</p>
+    <div class="card gif" style="padding:8px 10px;">
+      <h3>Operadores de vecindad</h3>
+      <img src="figuras/neighborhood_operators.gif" alt="Operadores de vecindad" style="max-height:195px;" onerror="this.style.display='none'">
+      <p style="font-size:.53em; margin:6px 0 0; line-height:1.36;">\(\mathcal{N}_{\text{toggle}}\) enciende/apaga días de planta (salto estructural); \(\mathcal{N}_{\text{qty}}\) ajusta lotes con ruido gaussiano (refinamiento).</p>
     </div>
-    <div class="card gif" style="padding:8px;">
-      <h3 style="margin:0 0 4px;font-size:.72em;">Exploración–Explotación</h3>
-      <img src="figuras/exploration_exploitation.gif" alt="Exploración vs Explotación" style="width:100%; max-height:230px; object-fit:contain; border-radius:8px; border:1px solid var(--hairline);" onerror="this.style.display='none'">
-      <p style="font-size:.52em; margin:6px 0 0; line-height:1.35;">GA/DE diversifican vía población; SA intensifica con enfriamiento (Metropolis \(P = e^{\Delta/T}\)). <strong>GA-SA</strong> combina exploración global del GA con explotación periódica del SA sobre los top-k.</p>
+    <div class="card gif" style="padding:8px 10px;">
+      <h3>Exploración vs. Explotación</h3>
+      <img src="figuras/exploration_exploitation.gif" alt="Exploración vs Explotación" style="max-height:195px;" onerror="this.style.display='none'">
+      <p style="font-size:.53em; margin:6px 0 0; line-height:1.36;">GA y DE exploran cuencas distintas en paralelo; SA intensifica vía Metropolis (\(P = e^{\Delta/T}\)); GA-SA articula ambos niveles.</p>
     </div>
   </div>
-  <div class="takeaway">Idea clave: con ≈8.7×10³⁵ soluciones posibles, el diseño de la vecindad importa tanto como el algoritmo que la recorre.</div>
+  <div class="takeaway">Idea clave: combinar saltos binarios (\(\mathcal{N}_{\text{toggle}}\)) con ajuste continuo (\(\mathcal{N}_{\text{qty}}\)) es indispensable cuando el costo de setup es alto.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto II · Modelo y algoritmos</span></div>
 </section>
 
 <!-- DIVISORIA III -->
-<section class="divider" data-background-color="#1E3A5F" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section class="divider" data-background-color="#1E3A5F">
   <div class="act-roman">III</div>
+  <div class="act-rule"></div>
   <h2>La evidencia</h2>
-  <p>«Dos campañas: una diagnóstica que falló con honestidad y una confirmatoria que respondió».</p>
+  <p>«Una campaña diagnóstica que reveló la trampa del régimen saturado y una campaña confirmatoria que respondió con potencia 1.000».</p>
 </section>
 
 <!-- S12: DISEÑO EXPERIMENTAL -->
 <section>
   <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>12. Diseño experimental: 1,878 corridas en dos campañas</h2>
-  <aside class="notes">Doy la magnitud del esfuerzo experimental: 1,878 corridas entre las dos campañas. Menciono la calibración con Optuna y el aparato estadístico — ANOVA y Tukey por corridas, Friedman y Wilcoxon-Holm bloqueados por instancia. El mensaje: cada afirmación que sigue está respaldada por réplicas independientes y pruebas no paramétricas. (~75 s)</aside>
+  <h2>12. Diseño experimental: 1,878 corridas comparativas (+675 de sensibilidad)</h2>
+  <aside class="notes">Doy la magnitud del esfuerzo experimental: 1,878 corridas comparativas en dos campañas más 675 de sensibilidad. Menciono la calibración bayesiana con Optuna/TPE (Akiba et al., 2019) y el protocolo estadístico no paramétrico bloqueado por instancia de Demšar (2006). El mensaje: cada afirmación que sigue está respaldada por réplicas independientes, bloqueo estadístico y cotas exactas de CBC. (~75 s)</aside>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;">Factores y niveles</h3>
-      <table style="font-size:.64em;width:100%;">
-        <tr><th>Factor</th><th>Niveles</th></tr>
-        <tr><td>Algoritmo</td><td>6 (GA, SA, DE, GA-SA, Baseline, CBC)</td></tr>
-        <tr><td>Tamaño</td><td>3 (Small, Medium, Large)</td></tr>
-        <tr><td>Semilla</td><td>30 réplicas independientes</td></tr>
-        <tr><td><strong>Total v1</strong></td><td><strong>1,098 ejecuciones</strong> (+780 de la campaña v2 → 1,878)</td></tr>
+      <h3>Arquitectura en dos campañas</h3>
+      <table style="font-size:.60em;">
+        <tr><th style="text-align:left;">Componente</th><th style="text-align:left;">Campaña v1 (Diagnóstica)</th><th style="text-align:left;">Campaña v2 (Confirmatoria)</th></tr>
+        <tr><td><strong>Métodos</strong></td><td>4 MH + Baseline + CBC (6)</td><td>4 MH + Baseline + CBC (6)</td></tr>
+        <tr><td><strong>Unidad (\(n\))</strong></td><td>9 instancias × 30 semillas</td><td><strong>30 instancias</strong> × 6 semillas</td></tr>
+        <tr><td><strong>Presupuesto</strong></td><td>Nativo por calibración v1</td><td><strong>20,000 evals</strong> igualadas</td></tr>
+        <tr><td><strong>Corridas</strong></td><td><strong>1,098</strong> ejecuciones</td><td><strong>780</strong> ejecuciones</td></tr>
+        <tr><td><strong>Sensibilidad</strong></td><td colspan="2"><strong>+675 corridas</strong> adicionales bajo perturbación paramétrica</td></tr>
       </table>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Calibración (Optuna TPE)</h3>
-      <ul style="font-size:.64em;">
-        <li>30 trials por algoritmo sobre 5 instancias de calibración.</li>
-        <li>Función objetivo: maximizar Z promedio (3 small + 2 medium).</li>
-        <li>Timeout por trial: 900 s, con registro completo de trazabilidad.</li>
+      <h3>Calibración simétrica — Optuna/TPE (Akiba et al., 2019)</h3>
+      <ul style="font-size:.59em; line-height:1.42; margin:0 0 8px 0; padding-left:18px;">
+        <li><strong>v1:</strong> 30 trials TPE por algoritmo sobre 5 instancias dedicadas (900 s/trial).</li>
+        <li><strong>v2:</strong> re-calibración simétrica de <strong>40 trials TPE</strong> por algoritmo en régimen operativo.</li>
       </ul>
-      <h3 style="font-size:.78em;">Pruebas estadísticas</h3>
-      <ul style="font-size:.64em;">
-        <li>ANOVA + Tukey HSD (vista por corridas)</li>
-        <li>Friedman + Wilcoxon-Holm (bloques por instancia)</li>
-        <li>Contrastes one-sided contra umbral para H1/H2/H3</li>
-        <li>α = 0.05</li>
+      <h3>Inferencia bloqueada — Protocolo de Demšar (2006)</h3>
+      <ul style="font-size:.59em; line-height:1.42; margin:0; padding-left:18px;">
+        <li><strong>Unidad independiente:</strong> media por instancia (evita pseudorreplicación por semillas).</li>
+        <li><strong>Ranking global y pares:</strong> Friedman bloqueado + Wilcoxon-Holm + CD de Nemenyi.</li>
+        <li><strong>Hipótesis H1–H3:</strong> contrastes unilaterales contra umbral, \(d_z\) pareado y potencia \(1-\beta\).</li>
       </ul>
     </div>
   </div>
-  <div class="takeaway">Idea clave: calibración con Optuna, réplicas independientes y pruebas no paramétricas sostienen cada afirmación que sigue.</div>
+  <div class="takeaway">Idea clave: calibración bayesiana auditable, bloqueo por instancia y óptimo certificado CBC sostienen cada veredicto estadístico.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
-<!-- S13: ANÁLISIS DESCRIPTIVO -->
+<!-- S13: ANÁLISIS DESCRIPTIVO V1 -->
 <section>
   <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>13. Campaña diagnóstica (v1): la instancia pesa más que el algoritmo</h2>
-  <aside class="notes">Interpreto la distribución de Z en la campaña diagnóstica: la varianza entre instancias domina, unas diez veces, sobre la diferencia entre algoritmos. Esa es la razón por la que hay que bloquear por instancia para poder rankear. Adelanto que GA-SA y DE lideran en media, con diferencias prácticas pequeñas frente a GA y SA. (~75 s)</aside>
-  <div class="grid2">
-    <div class="card" style="display:flex; flex-direction:column; justify-content:flex-start;">
-       <h3 style="margin-top:0;font-size:.85em;">Distribución Empírica (Z Global)</h3>
-       <ul style="font-size:.65em;">
-         <li><strong>Varianza inter-instancia:</strong> El valor objetivo Z es altamente heterocedástico, dependiendo críticamente de la demanda pico y el tamaño de la instancia.</li>
-         <li><strong>Dispersión entre semillas:</strong> GA/GA-SA/DE muestran baja variación en small/medium; SA mantiene mayor dispersión en las 9 instancias.</li>
-         <li><strong>Ranking práctico:</strong> GA-SA y DE lideran en media, con diferencias prácticas pequeñas entre ambos.</li>
-       </ul>
-       <div class="callout" style="margin-top:10px;">
-         <p style="font-size:.65em;margin:0;"><strong>Dato analítico:</strong> frente a CBC exacto, el gap medio de GA-SA/DE/GA es ~8.1–8.5% (mediana 3.43%); en H2, GA-SA vs mejor MH es -0.02%.</p>
-       </div>
+  <h2>13. Campaña diagnóstica (v1): la instancia domina (~10×) sobre el algoritmo</h2>
+  <aside class="notes">Interpreto la distribución de Z en la campaña diagnóstica: la varianza entre instancias domina unas diez veces sobre la diferencia entre algoritmos. Esa es la razón estadística por la que un ANOVA ingenuo falla y hay que bloquear por instancia. Adelanto que GA-SA y DE lideran en media frente a SA. (~75 s)</aside>
+  <div class="grid2-wide-right">
+    <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+      <h3>Distribución empírica de \(Z\) (1,098 corridas)</h3>
+      <ul style="font-size:.62em; line-height:1.46; margin:0; padding-left:18px;">
+        <li><strong>Heterocedasticidad estructural:</strong> la escala de \(Z\) depende del horizonte \(T\) y de la demanda total de cada instancia.</li>
+        <li><strong>Estabilidad intra-semilla:</strong> GA, DE y GA-SA presentan dispersión muy baja en <em>Small</em> y <em>Medium</em>; SA exhibe mayor varianza por operar sin población.</li>
+        <li><strong>Consecuencia estadística:</strong> mezclar corridas sin bloquear infla el denominador de varianza ~10× y oculta diferencias reales.</li>
+      </ul>
+      <div class="callout" style="margin-top:10px; padding:9px 12px;">
+        <p style="font-size:.59em; margin:0;"><strong>Brecha técnica en v1:</strong> gap medio frente a CBC de 8.1%–8.5% en GA-SA/DE/GA (mediana 3.43%); diferencia GA-SA vs. DE = −0.02%.</p>
+      </div>
     </div>
-    <div class="chartbox" style="padding:0; box-shadow:none; background:transparent;">
-      <img src="figuras/boxplot_fitness.png" alt="Boxplot Fitness" style="width:100%; object-fit:contain; max-height:420px; border-radius:8px;">
+    <div class="chartbox" style="display:flex; align-items:center; justify-content:center; padding:8px;">
+      <img src="figuras/boxplot_fitness.png" alt="Distribución de Z por algoritmo e instancia (v1)" style="width:100%; max-height:365px; object-fit:contain; border-radius:6px;">
     </div>
   </div>
-  <div class="takeaway">Idea clave: la varianza entre instancias domina (~10×) sobre la diferencia entre algoritmos: el ranking exige bloquear por instancia.</div>
+  <div class="takeaway">Idea clave: la varianza entre instancias supera ~10× a la varianza entre algoritmos — bloquear por instancia es metodológicamente obligatorio.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
-<!-- S-RESULTADOS NUMÉRICOS (NEW) -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
-  <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>14. Campaña diagnóstica (v1): el baseline trivial empata — y eso es un hallazgo</h2>
-  <aside class="notes">Muestro la tabla: GA-SA queda primero pero el baseline trivial prácticamente empata. El punto que defiendo con firmeza: ese empate no es un fracaso, delimita el régimen donde optimizar no paga y es lo que motiva la campaña confirmatoria. Contrasto el ANOVA no significativo con el Friedman significativo bloqueado por instancia. (~90 s)</aside>
-  <table style="font-size:.68em; width:100%; border-collapse:collapse; margin-bottom:12px;">
-    <tr style="border-bottom:2px solid var(--primary);">
-      <th style="text-align:left;">Algoritmo</th>
-      <th style="text-align:center;">Z̄ (COP)</th>
-      <th style="text-align:center;">Std Z</th>
-      <th style="text-align:center;">Rank</th>
-      <th style="text-align:center;">N</th>
-    </tr>
-    <tr class="hl" style="border-bottom:1px solid #eee;">
-      <td><strong>GA-SA</strong></td>
-      <td style="text-align:center;"><strong>916,865,520</strong></td>
-      <td style="text-align:center;">512,578,412</td>
-      <td style="text-align:center;"><strong>1</strong></td>
-      <td style="text-align:center;">270</td>
-    </tr>
-    <tr style="border-bottom:1px solid #eee;">
-      <td>DE</td>
-      <td style="text-align:center;">916,484,283</td>
-      <td style="text-align:center;">512,072,980</td>
-      <td style="text-align:center;">2</td>
-      <td style="text-align:center;">270</td>
-    </tr>
-    <tr style="border-bottom:1px solid #eee;">
-      <td>GA</td>
-      <td style="text-align:center;">908,817,120</td>
-      <td style="text-align:center;">501,216,075</td>
-      <td style="text-align:center;">3</td>
-      <td style="text-align:center;">270</td>
-    </tr>
-    <tr>
-      <td>SA</td>
-      <td style="text-align:center;">883,217,511</td>
-      <td style="text-align:center;">522,140,338</td>
-      <td style="text-align:center;">4</td>
-      <td style="text-align:center;">270</td>
-    </tr>
-  </table>
-  <div class="grid2">
-    <div class="callout" style="padding:10px;">
-      <p style="font-size:.62em; margin:0;"><strong>Lectura estadística:</strong> ANOVA por corridas p=0.855 (no significativo), pero <strong>Friedman bloqueado por instancia p=0.0011</strong> (significativo). Comparaciones Wilcoxon-Holm: SA vs {DE, GA-SA} significativas (p &lt; 0.024). GA-SA ≈ DE en magnitud de efecto (Δ ≈ 0.024%).</p>
-    </div>
-    <div class="card" style="padding:10px;">
-      <p style="font-size:.62em; margin:0;"><strong>Ranking práctico:</strong> GA-SA ≈ DE &gt; GA &gt; SA. La varianza inter-instancia domina (~10×) frente a la varianza inter-algoritmo.</p>
-    </div>
-  </div>
-  <div class="takeaway">Idea clave: el empate con el baseline no es un fracaso — delimita el régimen donde optimizar no paga y motiva la campaña confirmatoria.</div>
-  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
-</section>
-
-<!-- S14: ANÁLISIS INFERENCIAL -->
+<!-- S14: RESULTADOS E INFERENCIA FORMAL V1 (FUSIÓN SIN REPETICIÓN) -->
 <section>
   <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>15. Contrastación formal (v1): H2 se sostiene; H1 y H3 no alcanzan el umbral</h2>
-  <aside class="notes">Resumo el veredicto formal de v1: H2 se sostiene en calidad, mientras H1 y H3 no alcanzan su umbral en este régimen. Aclaro que la potencia del diseño era casi nula precisamente porque el baseline de capacidad máxima es casi óptimo cuando la demanda supera la capacidad. Anticipo el giro: en v2, H1 y H3 sí se soportan. (~90 s)</aside>
+  <h2>14. Diagnóstico formal (v1): el baseline empata — y revela el régimen saturado</h2>
+  <aside class="notes">Integro los números y la inferencia de v1 en una sola lectura: al bloquear por instancia, Friedman es altamente significativo (p=0.0011) mientras ANOVA ingenuo daba p=0.855. Sin embargo, frente al baseline trivial de producir a tope, la mejora es apenas ~1% y H1/H3 no alcanzan el umbral. El punto crucial: ese empate NO es un fallo del modelo, sino el diagnóstico de que cuando la demanda supera la capacidad y el setup es barato, producir a Qmax todos los días ES casi óptimo. (~90 s)</aside>
   <div class="grid2">
-    <div class="card" style="padding:10px;">
-      <h3 style="margin-top:0;font-size:.70em;">Pruebas Globales</h3>
-      <table style="font-size:.50em;width:100%; border-collapse:collapse; text-align:left;">
-        <tr style="border-bottom:1px solid #ccc;"><th>Dócima</th><th>Estadístico</th><th>P-valor</th><th>Significancia (α=0.05)</th></tr>
-        <tr style="border-bottom:1px solid #eee;"><td>ANOVA 1-way (corridas)</td><td>F = 0.259</td><td><strong>0.8550</strong></td><td>No significativo</td></tr>
-        <tr style="border-bottom:1px solid #eee;"><td>Friedman (instancia)</td><td>χ² = 16.07</td><td><strong>0.0011</strong></td><td>Significativo</td></tr>
-        <tr style="border-bottom:1px solid #eee;"><td>Wilcoxon-Holm (pares)</td><td>SA vs DE / GA-SA</td><td><strong>&lt; 0.024</strong></td><td>Significativo</td></tr>
-        <tr><td>Shapiro-Wilk</td><td>varía</td><td>&lt; 0.05 (varios casos)</td><td>No normalidad global</td></tr>
+    <div class="card" style="padding:9px 12px;">
+      <h3>Desempeño medio e inferencia global (v1, \(n=9\))</h3>
+      <table style="font-size:.56em; margin-bottom:8px;">
+        <tr><th style="text-align:left;">Algoritmo</th><th style="text-align:right;">\(\bar{Z}\) (M COP)</th><th style="text-align:right;">DE (M COP)</th><th style="text-align:center;">Rango</th><th style="text-align:center;">Corridas</th></tr>
+        <tr class="hl"><td><strong>GA-SA</strong></td><td style="text-align:right;"><strong>916.87</strong></td><td style="text-align:right;">512.58</td><td style="text-align:center;"><strong>1</strong></td><td style="text-align:center;">270</td></tr>
+        <tr><td>DE</td><td style="text-align:right;">916.48</td><td style="text-align:right;">512.07</td><td style="text-align:center;">2</td><td style="text-align:center;">270</td></tr>
+        <tr><td>GA</td><td style="text-align:right;">908.82</td><td style="text-align:right;">501.22</td><td style="text-align:center;">3</td><td style="text-align:center;">270</td></tr>
+        <tr><td>SA (sin reinicios)</td><td style="text-align:right;">883.22</td><td style="text-align:right;">522.14</td><td style="text-align:center;">4</td><td style="text-align:center;">270</td></tr>
       </table>
-      <p style="font-size:.52em; margin-top:10px; color:var(--muted);"><em>Nota: la vista por corridas queda dominada por heterogeneidad entre instancias; la vista bloqueada por instancia mejora la inferencia para ranking.</em></p>
+      <table style="font-size:.53em;">
+        <tr><th style="text-align:left;">Prueba estadística</th><th style="text-align:center;">Estadístico</th><th style="text-align:center;">Valor \(p\)</th><th style="text-align:left;">Lectura</th></tr>
+        <tr><td>ANOVA 1-vía (corridas crudas)</td><td style="text-align:center;">\(F = 0.259\)</td><td style="text-align:center;">0.8550</td><td>Opacado por instancias</td></tr>
+        <tr class="hl"><td><strong>Friedman (bloqueado)</strong></td><td style="text-align:center;">\(\chi^2 = 16.07\)</td><td style="text-align:center;"><strong>0.0011</strong></td><td><strong>Diferencia real</strong></td></tr>
+        <tr><td>Wilcoxon-Holm (pares)</td><td style="text-align:center;">SA vs. DE/GA-SA</td><td style="text-align:center;"><strong>&lt; 0.024</strong></td><td>GA-SA ≈ DE &gt; SA</td></tr>
+      </table>
     </div>
-    <div class="chartbox" style="padding:10px; display:flex; flex-direction:column; justify-content:space-evenly; background:#fff;">
-      <div style="margin-bottom:10px;">
-        <h4 style="margin:0 0 2px; font-size:.60em; color:var(--ink);">H1: Efectividad vs Baseline</h4>
-        <p style="font-size:.52em; margin:0; line-height:1.3;"><strong>No soportada en v1:</strong> mejora por instancia de 0.59%–1.10% (p=1.0 frente al umbral 5%). El baseline de capacidad máxima es casi óptimo en este régimen (potencia del diseño ≈ 0). <strong>Soportada en v2</strong> (siguiente lámina).</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card" style="padding:9px 12px;">
+        <h3>Veredictos de hipótesis en régimen saturado (v1)</h3>
+        <div style="font-size:.56em; line-height:1.42;">
+          <p style="margin:0 0 5px 0;"><span class="pill no">H1 No soportada</span> Mejora de <strong>+0.59% a +1.10%</strong> vs. baseline (umbral 5%; \(p=1.0\), potencia \(\approx 0\)).</p>
+          <p style="margin:0 0 5px 0;"><span class="pill ok">H2 Soportada (calidad)</span> GA-SA logra <strong>−0.02%</strong> vs. mejor MH individual (\(\le 2\%\), \(p=0.002\)).</p>
+          <p style="margin:0;"><span class="pill no">H3 No soportada</span> Reducción de inventario 12%–17%, sin superar formalmente el umbral del 15%.</p>
+        </div>
       </div>
-      <div style="margin-bottom:10px;">
-        <h4 style="margin:0 0 2px; font-size:.60em; color:var(--ink);">H2: Sinergia Computacional de GA-SA</h4>
-        <p style="font-size:.52em; margin:0; line-height:1.3;"><strong>Soportada (calidad):</strong> gap medio = -0.02% (p=0.002 por instancia). El componente de tiempo (≤50% de CBC) no se cumple: la razón media por instancia es 4.7× (52.5× en v1), dominada por las small donde CBC resuelve en ~2 s; en tiempo total agregado GA-SA es comparable a CBC (≈1×).</p>
-      </div>
-      <div>
-        <h4 style="margin:0 0 2px; font-size:.60em; color:var(--ink);">H3: Inventario (primario + secundario)</h4>
-        <p style="font-size:.52em; margin:0; line-height:1.3;"><strong>No soportada en v1 (primario):</strong> no se alcanza 15%; baja rotación queda exploratorio por n informativo bajo. <strong>Soportada en v2</strong> (28%–31%).</p>
-      </div>
-    </div>
-  </div>
-  <div class="takeaway">Idea clave: hay significancia estadística entre algoritmos, pero sin relevancia práctica frente al baseline en este régimen.</div>
-  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
-</section>
-
-<!-- S14b: CAMPAÑA CONFIRMATORIA V2 -->
-<section>
-  <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>16. Campaña confirmatoria (v2): 20% más beneficio y −30% inventario donde el setup importa</h2>
-  <aside class="notes">Este es el clímax de la evidencia; me tomo mi tiempo. Primero presento el diseño de v2 — 30 instancias, economía operativa, presupuesto igualado; luego, como fragmentos, aparecen la tabla de gaps y los veredictos. El titular: donde el setup cuesta y hay holgura, optimizar rinde +20% de beneficio y −30% de inventario con potencia 1.000, y calibrar para el régimen importa más que elegir el algoritmo. (~120 s)</aside>
-  <div class="grid2">
-    <div>
-      <div class="card" style="padding:10px; margin-bottom:8px;">
-        <h3 style="margin-top:0;font-size:.68em;">Diseño v2 (780 corridas)</h3>
-        <ul style="font-size:.55em; line-height:1.45; margin:0;">
-          <li><strong>30 instancias</strong> (10 por tamaño) × 6 réplicas — unidad estadística: la instancia (n=30 vs n=9).</li>
-          <li><strong>Economía operativa:</strong> setup 50M COP/día, capacidad con holgura, demanda volátil → el óptimo apaga la línea 1–5 días.</li>
-          <li><strong>Parvada mixta:</strong> 30% liviano / 50% estándar / 20% pesado (α por perfil).</li>
-          <li><strong>Presupuesto igualado:</strong> 20,000 evaluaciones para las 4 MH (SA con reinicios).</li>
-          <li><strong>Gap certificado:</strong> CBC probó optimalidad en las 30 instancias (best bound).</li>
-        </ul>
-      </div>
-      <div class="card fragment" style="padding:10px;">
-        <h3 style="margin-top:0;font-size:.68em;">Gap vs óptimo certificado</h3>
-        <table style="font-size:.55em;width:100%; border-collapse:collapse; text-align:center;">
-          <tr style="border-bottom:1px solid #ccc;"><th style="text-align:left;">Tamaño</th><th>Baseline</th><th>GA</th><th>SA</th><th>DE</th><th><strong>GA-SA</strong></th></tr>
-          <tr style="border-bottom:1px solid #eee;"><td style="text-align:left;">Small</td><td>9.88%</td><td>4.84%</td><td><strong>4.73%</strong></td><td>4.98%</td><td>4.76%</td></tr>
-          <tr style="border-bottom:1px solid #eee;"><td style="text-align:left;">Medium</td><td>23.02%</td><td>5.02%</td><td>5.19%</td><td><strong>4.57%</strong></td><td>5.16%</td></tr>
-          <tr><td style="text-align:left;">Large</td><td>28.55%</td><td>5.59%</td><td>5.80%</td><td><strong>5.05%</strong></td><td>5.91%</td></tr>
-        </table>
-        <p style="font-size:.5em; margin:6px 0 0; color:var(--muted);"><em>El baseline se degrada con el horizonte (9.9%→28.6%); las 4 MH re-calibradas convergen a 4.6–5.9%. Friedman p≤0.03 por estrato; Nemenyi: DE 1.77 (leve ventaja), GA/SA/GA-SA empatados 2.73–2.77 (CD=0.856).</em></p>
-      </div>
-    </div>
-    <div class="chartbox" style="padding:10px; background:#fff; display:flex; flex-direction:column; justify-content:space-evenly;">
-      <img src="figuras/nemenyi_cd.png" alt="Diagrama de diferencia crítica de Nemenyi" style="max-width:100%; margin-bottom:6px;" onerror="this.style.display='none'">
-      <div class="card fragment" style="padding:8px;">
-        <h4 style="margin:0 0 3px; font-size:.58em;">Veredictos v2 (n=30, potencia 1.000)</h4>
-        <p style="font-size:.5em; margin:0; line-height:1.4;"><strong>H1 SOPORTADA:</strong> mejora 20.2%–20.8% vs baseline (p&lt;10⁻⁴) · <strong>H3 SOPORTADA:</strong> inventario −28% a −31% · <strong>H2:</strong> GA-SA +0.54% vs mejor MH (≤2%). Con las 4 MH re-calibradas la paridad es el resultado: <strong>elegir el algoritmo importa menos que calibrarlo para el régimen</strong>. Anytime: DE alcanza el 99% del óptimo en 1.6/4.0/17.4 s (mediana; en large solo el 47% de corridas lo logra) — con CBC certificando el óptimo en 2/25/159 s.</p>
+      <div class="callout" style="padding:10px 12px;">
+        <h3 style="font-size:.70em; margin-bottom:3px;">¿Por qué empató el plan trivial en v1?</h3>
+        <p style="font-size:.57em; margin:0; line-height:1.38;">En v1 la <strong>demanda excede la capacidad</strong> y el setup cuesta solo <strong>0.5M COP</strong> (~0.05% del ingreso): encender la línea todos los días a \(Q^{\max}\) ya es casi óptimo. El empate diagnostica la física económica del régimen y motiva la campaña v2.</p>
       </div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: donde el setup cuesta y hay holgura, optimizar rinde +20% de beneficio y −30% de inventario con potencia 1.000.</div>
+  <div class="takeaway">Idea clave: el empate con el baseline no es un fracaso algorítmico — delimita con exactitud el régimen donde una regla trivial basta.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
-<!-- S15: ESCALABILIDAD COMPUTACIONAL -->
+<!-- S15: CONVERGENCIA, RANKING Y PERFILADO DE CPU (V1) -->
 <section>
   <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>17. Escalabilidad (campaña diagnóstica, v1): rapidez y calidad no coinciden en un único algoritmo</h2>
-  <aside class="notes">Leo los dos perfiles: el de Dolan-Moré y el escalamiento log-log. El mensaje multi-criterio: SA domina en tiempo puro y GA-SA/DE en calidad, así que rapidez y calidad no coinciden en un solo algoritmo. Aclaro con honestidad que, con solo tres tamaños, el exponente empírico es evidencia indicativa, no una ley definitiva. (~75 s)</aside>
-  <div class="grid2">
-    <div class="chartbox" style="padding:10px; box-shadow:none; border:1px solid var(--hairline); background:transparent;">
-      <h3 style="margin:0 0 5px;font-size:.70em; text-align:center;">Dolan-Moré: Performance Profile (Eficiencia/Tiempo)</h3>
-      <img src="figuras/performance_profile.png" alt="Performance Profile Dolan-More" style="width:90%; margin:0 auto; display:block; object-fit:contain; max-height:260px;">
-      <p style="font-size:.5em; line-height:1.2; text-align:center; padding:5px 15px 0;">
-        El perfil de desempeño muestra dominancia de SA en tiempo puro y mejor calidad de GA-SA/DE. La lectura es multi-criterio: rapidez y calidad no coinciden en un único algoritmo.
-      </p>
-    </div>
-    <div class="chartbox" style="padding:10px; box-shadow:none; border:1px solid var(--hairline); background:transparent;">
-      <h3 style="margin:0 0 5px;font-size:.70em; text-align:center;">Cota Log-Log: Tiempo vs. Dimensión</h3>
-      <img src="figuras/complexity_loglog_scaling.png" alt="Log-log Scaling O(N)" style="width:90%; margin:0 auto; display:block; object-fit:contain; max-height:260px;">
-      <p style="font-size:.5em; line-height:1.2; text-align:center; padding:5px 15px 0;">
-        Ajustes log-log por algoritmo: exponente empírico \(k \in [0.68, 1.28]\). Con solo 3 tamaños, es evidencia indicativa de escalamiento sub-cuadrático, no una ley definitiva.
-      </p>
-    </div>
-  </div>
-  <div class="takeaway">Idea clave: SA domina en tiempo puro y GA-SA/DE en calidad — la elección depende del presupuesto de cómputo disponible.</div>
-  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
-</section>
-
-<!-- S16+17 FUSIONADAS: CONVERGENCIA Y RANKING -->
-<section>
-  <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>18. Convergencia (v1): la ganancia llega en las primeras evaluaciones</h2>
-  <aside class="notes">Muestro que el grueso de la mejora llega en las primeras evaluaciones: es el comportamiento anytime, útil para decidir en segundos en operación. Si el jurado pregunta, uso el selector para pasar de convergencia a diversidad. Los paneles de ranking global y por tamaño refuerzan el orden práctico GA-SA ≈ DE > GA > SA. (~75 s)</aside>
+  <h2>15. Anatomía de búsqueda (v1): mejora temprana y 81% del CPU en el decodificador</h2>
+  <aside class="notes">Antes de pasar a la campaña confirmatoria, examino qué ocurre por dentro de los algoritmos en v1: las curvas muestran que el grueso de la ganancia ocurre en las primeras miles de evaluaciones, y el perfilado cProfile demuestra que el 81% del tiempo de CPU ocurre en el decodificador FIFO multi-escenario, no en los operadores evolutivos. Además, SA ejecutaba muchas menos evaluaciones que las poblacionales, lo que exigió igualar el presupuesto a 20,000 evaluaciones en v2. (~75 s)</aside>
   <div class="grid2">
     <div class="chartbox">
       <div class="controls">
-        <label for="algoViewSelector">Vista</label>
-        <select id="algoViewSelector"><option value="convergence">Convergencia normalizada</option><option value="diversity">Diversidad</option></select>
+        <label for="algoViewSelector">Dinámica</label>
+        <select id="algoViewSelector"><option value="convergence">Convergencia normalizada</option><option value="diversity">Diversidad poblacional</option></select>
       </div>
-      <div class="chart" style="height:430px;"><canvas id="algoDynamicsChart"></canvas></div>
-      <p class="small" style="margin:6px 0 0;">Trazas de convergencia reales — campaña diagnóstica (v1), 1,098 corridas.</p>
+      <div class="chart" style="height:270px;"><canvas id="algoDynamicsChart"></canvas></div>
+      <p class="small" style="margin:5px 0 0;"><strong>Perfilado <code>cProfile</code>:</strong> ~81% del tiempo de CPU reside en la simulación FIFO multi-escenario → el costo depende del número de evaluaciones.</p>
     </div>
-    <div style="display:flex; flex-direction:column; gap:12px;">
-      <div class="chartbox">
-        <h3 style="margin-top:0;font-size:.72em;">Ranking global</h3>
-        <div class="chart-small" style="height:200px;"><canvas id="rankingChart"></canvas></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="chartbox" style="padding:7px 10px;">
+        <h3 style="font-size:.68em; margin-bottom:2px;">Beneficio medio global por metaheurística (v1)</h3>
+        <div class="chart-small" style="height:132px;"><canvas id="rankingChart"></canvas></div>
       </div>
-      <div class="chartbox">
-        <div class="controls">
-          <label for="sizeMetricSelector">Métrica</label>
+      <div class="chartbox" style="padding:7px 10px;">
+        <div class="controls" style="margin-bottom:2px;">
+          <label for="sizeMetricSelector">Desglose por estrato</label>
           <select id="sizeMetricSelector"><option value="mean_z_mcop">Z medio (M COP)</option><option value="mean_elapsed_seconds">Tiempo medio (s)</option><option value="mean_gap_percent">Gap medio (%)</option></select>
         </div>
-        <div class="chart-small" style="height:200px;"><canvas id="bySizeChart"></canvas></div>
+        <div class="chart-small" style="height:138px;"><canvas id="bySizeChart"></canvas></div>
       </div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: el grueso de la mejora se obtiene en las primeras evaluaciones — comportamiento anytime útil para decidir en segundos.</div>
+  <div class="takeaway">Idea clave: dado que el decodificador concentra el 81% del CPU, comparar algoritmos justamente exige igualar el presupuesto de evaluaciones.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
+<!-- S16: ESCALABILIDAD COMPUTACIONAL V1 -->
 <section>
   <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>19. Frontera de Pareto (v1): ninguna corrida domina calidad y tiempo a la vez</h2>
-  <aside class="notes">El scatter, en escala logarítmica de tiempo, muestra que ninguna corrida domina simultáneamente en calidad y en tiempo. Explico que la frontera es el mapa para elegir algoritmo según el presupuesto de cómputo disponible. Ofrezco filtrar en vivo por tamaño y por algoritmo si el jurado quiere ver un estrato concreto. (~60 s)</aside>
+  <h2>16. Eficiencia temporal y escalabilidad (v1): perfiles de Dolan-Moré y cota log-log</h2>
+  <aside class="notes">Leo conjuntamente el perfil de desempeño de Dolan y Moré (2002) y el escalamiento log-log. En v1, SA domina en tiempo puro porque corre una sola trayectoria corta sin reinicios, mientras GA-SA y DE dominan en calidad. El ajuste log-log arroja exponentes entre 0.68 y 1.28: escalamiento sub-cuadrático indicativo que respalda su viabilidad computacional. (~70 s)</aside>
+  <div class="grid2">
+    <div class="chartbox" style="padding:10px 12px;">
+      <h3 style="text-align:center;">Perfil de desempeño en tiempo (Dolan &amp; Moré, 2002)</h3>
+      <img src="figuras/performance_profile.png" alt="Perfil de desempeño de Dolan-Moré" style="width:94%; margin:0 auto; display:block; object-fit:contain; max-height:245px;">
+      <p class="small" style="text-align:center; margin:6px 0 0;">SA alcanza \(\rho(\tau)=1\) desde \(\tau=1\) por trayectoria corta; GA-SA y DE invierten \(\tau \in [4,20]\) a cambio de mayor \(Z\).</p>
+    </div>
+    <div class="chartbox" style="padding:10px 12px;">
+      <h3 style="text-align:center;">Escalamiento empírico log-log: tiempo vs. dimensión</h3>
+      <img src="figuras/complexity_loglog_scaling.png" alt="Escalamiento log-log" style="width:94%; margin:0 auto; display:block; object-fit:contain; max-height:245px;">
+      <p class="small" style="text-align:center; margin:6px 0 0;">Exponente empírico \(k \in [0.68, 1.28]\) sobre \(T \times P \times |\Omega|\): crecimiento sub-cuadrático indicativo en los tres estratos.</p>
+    </div>
+  </div>
+  <div class="takeaway">Idea clave: en v1 rapidez (SA) y calidad (GA-SA/DE) reflejan presupuestos distintos — hallazgo que corrige v2 mediante SA con reinicios.</div>
+  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
+</section>
+
+<!-- S17: FRONTERA DE PARETO V1 -->
+<section>
+  <div class="eyebrow">Acto III · La evidencia</div>
+  <h2>17. Compromiso calidad–tiempo (v1): mapa operativo por estrato</h2>
+  <aside class="notes">El diagrama de dispersión en escala logarítmica de tiempo cierra la anatomía de v1 mostrando que ninguna configuración domina simultáneamente en beneficio y tiempo. Puedo filtrar en vivo por estrato o algoritmo si el jurado desea inspeccionar una familia puntual. Con todas las lecciones de v1 claras, doy paso al giro estructural hacia v2. (~60 s)</aside>
   <div class="chartbox">
     <div class="controls">
       <label for="paretoSizeSelector">Tamaño</label>
@@ -772,164 +872,245 @@
         <option value="cbc_exact">CBC exacto</option>
       </select>
     </div>
-    <div class="chart"><canvas id="paretoChart"></canvas></div>
+    <div class="chart" style="height:285px;"><canvas id="paretoChart"></canvas></div>
+    <p class="small" style="margin:4px 0 0;">Cada punto representa una ejecución individual (1,098 corridas v1); eje horizontal en escala logarítmica de segundos.</p>
   </div>
-  <p class="small">Cada punto representa una corrida; filtros en vivo por tamaño y algoritmo.</p>
-  <div class="takeaway">Idea clave: la frontera calidad-cómputo es el mapa para elegir algoritmo según el tiempo disponible en operación.</div>
+  <div class="takeaway">Idea clave: el diagnóstico completo de v1 identificó dos cuellos de botella — régimen económico saturado y presupuesto desigual en SA.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
+<!-- S18: GIRO ESTRUCTURAL ENTRE REGÍMENES (V1 -> V2) -->
 <section>
-  <div class="eyebrow">Acto III · La evidencia</div>
-  <h2>20. Sensibilidad (v1): 100% de factibilidad bajo estrés de parámetros</h2>
-  <aside class="notes">Reporto factibilidad del 100% bajo estrés de parámetros. El hallazgo a subrayar: los precios mueven el resultado mucho más (±12.7%) que la variabilidad de la demanda (±0.35%), y la factibilidad nunca se pierde. Ofrezco cambiar de parámetro o de métrica con los selectores según la pregunta. (~60 s)</aside>
-  <div class="chartbox">
-    <div class="controls">
-      <label for="sensitivityParamSelector">Parámetro</label>
-      <select id="sensitivityParamSelector"><option value="prices">Precios</option><option value="costs">Costos</option><option value="demand_variability">Variabilidad demanda</option></select>
-      <label for="sensitivityMetricSelector">Métrica</label>
-      <select id="sensitivityMetricSelector"><option value="mean_gap_percent">Gap medio (%)</option><option value="mean_z_mcop">Z medio (M COP)</option><option value="mean_elapsed_seconds">Tiempo medio (s)</option></select>
-    </div>
-    <div class="chart"><canvas id="sensitivityChart"></canvas></div>
+  <div class="eyebrow">Acto III · El giro argumental</div>
+  <h2>18. De v1 a v2: el valor de optimizar emerge cuando abrir la línea cuesta</h2>
+  <aside class="notes">Aquí está el giro argumental de la tesis. Comparo frente a frente los dos regímenes: pasamos de 9 instancias saturadas con setup marginal de 0.5M a 30 instancias con economía operativa real — setup de 50M COP/día, holgura de capacidad, demanda volátil, parvada mixta y 20,000 evaluaciones igualadas con las 4 metaheurísticas re-calibradas. La figura inferior muestra visualmente el cambio radical: donde antes el baseline empataba, ahora deja más de 20% de beneficio y 30% de inventario sobre la mesa. (~90 s)</aside>
+  <div class="card" style="padding:7px 12px; margin-bottom:8px;">
+    <table style="font-size:.54em;">
+      <tr><th style="text-align:left;">Dimensión experimental</th><th style="text-align:left;">Régimen Saturado (v1 — Diagnóstico)</th><th style="text-align:left;">Régimen Operativo (v2 — Confirmatorio)</th><th style="text-align:left;">Efecto estructural</th></tr>
+      <tr><td><strong>Muestra y potencia</strong></td><td>\(n = 9\) instancias × 30 semillas</td><td><strong>\(n = 30\) instancias</strong> (10/estrato) × 6 semillas</td><td>Potencia estadística \(0 \to \mathbf{1.000}\)</td></tr>
+      <tr><td><strong>Setup y capacidad</strong></td><td>Setup 0.5M COP; demanda &gt; capacidad</td><td><strong>Setup 50M COP/día</strong>; holgura + volatilidad</td><td>El óptimo apaga la planta 1–5 días</td></tr>
+      <tr><td><strong>Materia prima</strong></td><td>Perfil anatómico único</td><td><strong>Parvada mixta</strong> (30% liv. / 50% est. / 20% pes.)</td><td>Acoplamiento realista de rendimientos \(\alpha_p\)</td></tr>
+      <tr class="hl"><td><strong>Equidad algorítmica</strong></td><td>Presupuesto nativo dispar; 30 trials TPE</td><td><strong>20,000 evals igualadas</strong> (SA reinicios) + 40 trials TPE</td><td>Comparación pura del motor de búsqueda</td></tr>
+    </table>
   </div>
-  <p class="small">Factibilidad 100% en sensibilidad y respuesta consistente ante variaciones.</p>
-  <div class="takeaway">Idea clave: los precios mueven el resultado (±12.7%) más que la variabilidad de la demanda (±0.35%) — y la factibilidad nunca se pierde.</div>
+  <div class="chartbox" style="padding:7px 12px; text-align:center;">
+    <img src="figuras/regimes_comparison.png" alt="Comparación estructural entre régimen saturado v1 y régimen operativo v2" style="width:100%; max-height:245px; object-fit:contain; display:block; margin:0 auto;">
+    <p class="small" style="margin:4px 0 0;">Contraste directo entre campañas: en v2 la mejora sobre el baseline salta de ~1% a <strong>+20.2%–20.8%</strong> en beneficio y <strong>−28.3%–31.0%</strong> en inventario.</p>
+  </div>
+  <div class="takeaway">Idea clave: una regla simple basta si la planta vive saturada; cuando existe costo real de setup y holgura, optimizar transforma el margen.</div>
+  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
+</section>
+
+<!-- S19: CLÍMAX CAMPAÑA CONFIRMATORIA V2 -->
+<section>
+  <div class="eyebrow">Acto III · El clímax confirmatorio</div>
+  <h2>19. Campaña confirmatoria (v2): +20% beneficio, −30% inventario y paridad calibrada</h2>
+  <aside class="notes">Este es el clímax cuantitativo de la defensa. En las 30 instancias con óptimo certificado por CBC, el baseline trivial se degrada del 9.9% al 28.6% de gap al crecer el horizonte, mientras las cuatro metaheurísticas re-calibradas convergen entre 4.6% y 5.9% de gap. H1 y H3 se confirman con p menor a diez a la menos cuatro y potencia 1.000. En Nemenyi, DE lidera levemente (1.77) y GA, SA y GA-SA empatan: calibrar para el régimen importa más que elegir el algoritmo. Abajo, las curvas anytime muestran que DE alcanza el 99% del mejor valor en 17 segundos frente a 159 segundos de CBC en instancias grandes. (~120 s)</aside>
+  <div class="grid2">
+    <div class="card" style="padding:8px 12px;">
+      <h3>Gap medio (%) frente al óptimo certificado por CBC</h3>
+      <table style="font-size:.54em; text-align:center; margin-bottom:7px;">
+        <tr><th style="text-align:left;">Estrato (\(n=10\))</th><th>Baseline</th><th>GA</th><th>SA</th><th><strong>DE</strong></th><th>GA-SA</th></tr>
+        <tr><td style="text-align:left;"><strong>Small</strong></td><td>9.88%</td><td>4.84%</td><td><strong>4.73%</strong></td><td>4.98%</td><td>4.76%</td></tr>
+        <tr><td style="text-align:left;"><strong>Medium</strong></td><td>23.02%</td><td>5.02%</td><td>5.19%</td><td><strong>4.57%</strong></td><td>5.16%</td></tr>
+        <tr class="hl"><td style="text-align:left;"><strong>Large</strong></td><td>28.55%</td><td>5.59%</td><td>5.80%</td><td><strong>5.05%</strong></td><td>5.91%</td></tr>
+      </table>
+      <div style="font-size:.53em; line-height:1.4;">
+        <p style="margin:0 0 3px 0;"><span class="pill ok">H1 SOPORTADA</span> <strong>+20.2% a +20.8%</strong> en \(Z\) vs. baseline (\(p &lt; 10^{-4}\), potencia <strong>1.000</strong>; hasta +219M COP en <em>Large</em>).</p>
+        <p style="margin:0 0 3px 0;"><span class="pill ok">H2 SOPORTADA</span> GA-SA a <strong>+0.54%</strong> de la mejor MH individual (umbral \(\le 2\%\)).</p>
+        <p style="margin:0;"><span class="pill ok">H3 SOPORTADA</span> <strong>−28.3% a −31.0%</strong> en inventario medio (\(p &lt; 10^{-4}\), potencia <strong>1.000</strong>).</p>
+      </div>
+    </div>
+    <div class="chartbox fragment" style="padding:8px 12px; display:flex; flex-direction:column; justify-content:center;">
+      <h3>Diferencia crítica de Nemenyi (Demšar, 2006; \(\alpha=0.05\))</h3>
+      <img src="figuras/nemenyi_cd.png" alt="Diagrama CD de Nemenyi en campaña v2" style="width:100%; max-height:128px; object-fit:contain; display:block; margin:2px auto;">
+      <p class="small" style="margin:4px 0 0;">Friedman \(p \le 0.03\) por estrato. <strong>DE lidera en rango (1.77)</strong>; GA, SA y GA-SA quedan estadísticamente empatados (2.73–2.77; \(CD = 0.856\)). Bajo calibración simétrica, <strong>el régimen pesa más que la familia metaheurística</strong>.</p>
+    </div>
+  </div>
+  <div class="chartbox fragment" style="margin-top:8px; padding:7px 12px;">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:2px;">
+      <h3 style="margin:0;">Respuesta <em>anytime</em> en v2 (calidad relativa vs. tiempo de pared)</h3>
+      <span class="small">Mediana al 99% con DE: <strong>1.6 / 4.0 / 17.4 s</strong> vs. certificación CBC: <strong>1.8 / 25.1 / 159.4 s</strong></span>
+    </div>
+    <img src="figuras/anytime_curves_v2.png" alt="Curvas anytime campaña v2" style="width:100%; max-height:128px; object-fit:contain; display:block; margin:0 auto;">
+  </div>
+  <div class="takeaway">Idea clave: con potencia 1.000, optimizar en régimen operativo rinde +20% de beneficio y −30% de inventario en una fracción del tiempo de CBC.</div>
+  <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
+</section>
+
+<!-- S20: SENSIBILIDAD V1 + V2 -->
+<section>
+  <div class="eyebrow">Acto III · Robustez paramétrica</div>
+  <h2>20. Sensibilidad (v1 + confirmación v2): precios dominan y el plan resiste volatilidad</h2>
+  <aside class="notes">Cierro la evidencia verificando robustez bajo estrés paramétrico en 675 corridas adicionales. Los precios de venta son la palanca dominante del beneficio, mientras que incrementar la volatilidad de la demanda apenas mueve el resultado esperado porque el modelo estocástico de dos etapas con tope newsvendor amortigua los picos. En todas las perturbaciones, la factibilidad se mantuvo en 100%. (~60 s)</aside>
+  <div class="grid2-wide-left">
+    <div class="chartbox">
+      <div class="controls">
+        <label for="sensitivityParamSelector">Parámetro perturbado</label>
+        <select id="sensitivityParamSelector"><option value="prices">Precios de venta</option><option value="costs">Costos operativos</option><option value="demand_variability">Volatilidad de demanda</option></select>
+        <label for="sensitivityMetricSelector">Métrica</label>
+        <select id="sensitivityMetricSelector"><option value="mean_gap_percent">Gap medio (%)</option><option value="mean_z_mcop">Z medio (M COP)</option><option value="mean_elapsed_seconds">Tiempo medio (s)</option></select>
+      </div>
+      <div class="chart" style="height:260px;"><canvas id="sensitivityChart"></canvas></div>
+      <p class="small" style="margin:4px 0 0;">Explorador interactivo de elasticidad paramétrica (\(\Delta \in [-20\%, +20\%]\)).</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card">
+        <h3>Consistencia entre campañas (675 corridas)</h3>
+        <table style="font-size:.55em;">
+          <tr><th style="text-align:left;">Perturbación (\(\pm 20\%\))</th><th style="text-align:center;">Impacto v1</th><th style="text-align:center;">Multi-inst. v2</th></tr>
+          <tr class="hl"><td><strong>Precios (\(r_p\))</strong></td><td style="text-align:center;">\(\pm 12.7\%\)</td><td style="text-align:center;"><strong>\(\pm 47.0\%\)</strong></td></tr>
+          <tr><td><strong>Costos (\(c^{prod}, c^{setup}\))</strong></td><td style="text-align:center;">\(\pm 4.8\%\)</td><td style="text-align:center;">Moderado</td></tr>
+          <tr><td><strong>Volatilidad (\(\sigma_D\))</strong></td><td style="text-align:center;">\(\le 0.35\%\)</td><td style="text-align:center;"><strong>\(\le 2.5\%\)</strong></td></tr>
+        </table>
+      </div>
+      <div class="callout">
+        <h3>Implicación gerencial</h3>
+        <p style="font-size:.57em; margin:0; line-height:1.38;"><strong>100% de factibilidad empírica</strong> bajo estrés. El diseño de dos etapas protege el plan ante choques de demanda (\(\le 2.5\%\)); la gestión comercial de precios por corte es la palanca crítica.</p>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">Idea clave: el modelo absorbe la incertidumbre de demanda (\(\le 2.5\%\)) sin perder factibilidad (100%); los precios dominan el beneficio.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto III · La evidencia</span></div>
 </section>
 
 <!-- DIVISORIA IV -->
-<section class="divider" data-background-color="#1E3A5F" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<section class="divider" data-background-color="#1E3A5F">
   <div class="act-roman">IV</div>
+  <div class="act-rule"></div>
   <h2>Qué significa</h2>
-  <p>«El valor depende del régimen; la calibración pesa más que el algoritmo».</p>
+  <p>«El valor depende del régimen económico; calibrar para él pesa más que elegir el algoritmo».</p>
 </section>
 
-<!-- S-LIMITACIONES (NEW) -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<!-- S21: LIMITACIONES -->
+<section>
   <div class="eyebrow">Acto IV · Qué significa</div>
-  <h2>21. Limitaciones: qué afirma este estudio y qué no</h2>
-  <aside class="notes">Soy explícito sobre el alcance para adelantarme a las preguntas del jurado: datos sintéticos calibrados, baseline fuerte, proporciones fijas, sin scheduling y perecibilidad simplificada. El punto de honestidad científica: estas limitaciones acotan la generalidad pero no invalidan los hallazgos. Cierro reconociendo que falta validación con datos operativos de planta. (~75 s)</aside>
+  <h2>21. Limitaciones: alcance explícito de validez científica</h2>
+  <aside class="notes">Soy explícito sobre el alcance para adelantarme a las preguntas del jurado: instancias sintéticas calibradas con series sectoriales, dependencia del régimen económico, proporciones fijas por perfil, ausencia de scheduling de línea y vida útil discreta. Estas limitaciones acotan la generalidad pero fortalecen la validez interna del experimento controlado. (~75 s)</aside>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Limitaciones Metodológicas</h3>
-      <ol style="font-size:.62em; line-height:1.45;">
-        <li style="margin-bottom:6px;"><strong>Datos sintéticos:</strong> Instancias calibradas con FENAVI/DANE, pero no son datos operativos reales de planta. La correlación temporal sin desfase es baja (|ρ| ≈ 0.19); con lags mejora a |ρ<sub>lag</sub>| ≈ 0.65.</li>
-        <li style="margin-bottom:6px;"><strong>Dependencia del régimen económico:</strong> En el régimen saturado (v1: demanda &gt; capacidad, setup marginal) producir a Q<sup>max</sup> es casi óptimo; las mejoras de ~20% requieren operar en el régimen con setup relevante y holgura (v2).</li>
-        <li style="margin-bottom:6px;"><strong>Proporciones fijas:</strong> Se asume α<sub>p</sub> constante por perfil; no se modela variabilidad genética aleatoria intra-perfil.</li>
+      <h3>Limitaciones metodológicas y de datos</h3>
+      <ol style="font-size:.61em; line-height:1.45; margin:0; padding-left:18px;">
+        <li style="margin-bottom:6px;"><strong>Instancias sintéticas calibradas:</strong> parametrizadas con FENAVI/DANE, no registros ERP confidenciales de una planta individual (correlación contemporánea \(|\rho|\approx 0.19\); con rezagos \(|\rho_{\text{lag}}|\approx 0.65\)).</li>
+        <li style="margin-bottom:6px;"><strong>Condicionalidad al régimen:</strong> la ganancia de ~20% exige operar con costos de setup relevantes y holgura de capacidad (v2), no en saturación continua (v1).</li>
+        <li><strong>Rendimientos deterministas por perfil:</strong> \(\alpha_p\) fijo dentro de cada categoría de peso de la parvada mixta.</li>
       </ol>
     </div>
-    <div class="card">
-      <h3 style="margin-top:0;font-size:.78em;">Limitaciones Técnicas</h3>
-      <ol start="4" style="font-size:.62em; line-height:1.45;">
-        <li style="margin-bottom:6px;"><strong>Sin scheduling:</strong> Solo se aborda lot-sizing diario; no el scheduling detallado de la línea de despiece.</li>
-        <li style="margin-bottom:6px;"><strong>Perecibilidad simplificada:</strong> Vida útil discreta (FIFO) sin deterioro gradual de calidad.</li>
-      </ol>
-      <div class="callout" style="margin-top:8px; padding:8px 10px;">
-        <p style="font-size:.6em; margin:0;"><strong>Implicación:</strong> Estas limitaciones no invalidan los hallazgos, pero definen el alcance de generalidad. La validación con datos operativos reales de planta sigue siendo necesaria.</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card">
+        <h3>Limitaciones de modelado operativo</h3>
+        <ol start="4" style="font-size:.61em; line-height:1.45; margin:0; padding-left:18px;">
+          <li style="margin-bottom:6px;"><strong>Granularidad táctica (lot-sizing):</strong> no incluye secuenciación detallada de turnos ni balanceo de estaciones de corte.</li>
+          <li><strong>Caducidad discreta:</strong> vida útil fija \(L_p\) bajo FIFO, sin descuento continuo de precio por frescura residual.</li>
+        </ol>
+      </div>
+      <div class="callout">
+        <p style="font-size:.59em; margin:0; line-height:1.38;"><strong>Transparencia científica:</strong> declarar estas fronteras evita extrapolar fuera de dominio y define el protocolo exacto para el piloto industrial en planta.</p>
       </div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: los hallazgos son válidos dentro de su alcance declarado; la validación con datos de planta sigue pendiente.</div>
+  <div class="takeaway">Idea clave: la validez interna está blindada con 39 instancias certificadas; la validación externa en planta procesadora es el siguiente paso natural.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto IV · Qué significa</span></div>
 </section>
 
-<!-- S-CONCLUSIONES -->
+<!-- S22: CONCLUSIONES -->
 <section>
   <div class="eyebrow">Acto IV · Qué significa</div>
-  <h2>22. El valor de la optimización depende del régimen</h2>
-  <aside class="notes">Cierro el arco argumental recorriendo los cinco objetivos cumplidos, uno a uno como fragmentos, y remato con el hallazgo principal. El mensaje que quiero que el jurado se lleve: el valor de la optimización depende del régimen económico, y calibrar para él importa más que elegir el algoritmo. Hago una pausa deliberada antes de revelar el callout final. (~120 s)</aside>
-  <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE1 (Formular):</strong> Modelo MILP multi-periodo validado con CBC (óptimo certificado en las 39 instancias; 4,416–57,840 variables).</p>
+  <h2>22. Conclusiones: objetivos cumplidos y regla de decisión por régimen</h2>
+  <aside class="notes">Cierro el arco argumental recorriendo los cinco objetivos específicos cumplidos uno a uno y rematando con la tesis central del trabajo. Hago una pausa deliberada antes del recuadro azul final: el valor de la optimización depende del régimen económico, y calibrar simétricamente para ese régimen importa más que elegir una familia metaheurística. (~105 s)</aside>
+  <div class="card fragment" style="padding:7px 12px; margin-bottom:5px;">
+    <p style="font-size:.62em; margin:0;"><strong>OE1 (Formular):</strong> MILP estocástico de 2 etapas con coproducción y FIFO validado a optimalidad exacta con CBC en las 39 instancias (4,416–57,840 variables).</p>
   </div>
-  <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE2 (Implementar):</strong> GA, SA, DE, GA-SA con reparación de factibilidad y decodificador FIFO vectorizado.</p>
+  <div class="card fragment" style="padding:7px 12px; margin-bottom:5px;">
+    <p style="font-size:.62em; margin:0;"><strong>OE2 (Implementar):</strong> GA, SA, DE y GA-SA sobre cromosoma \(2T\) compartido, reparación exacta de lote y decodificador FIFO vectorizado (100% factibilidad).</p>
   </div>
-  <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE3 (Calibrar):</strong> 30 trials Optuna/TPE por algoritmo en v1 y re-calibración simétrica de 40 trials por algoritmo para el régimen v2.</p>
+  <div class="card fragment" style="padding:7px 12px; margin-bottom:5px;">
+    <p style="font-size:.62em; margin:0;"><strong>OE3 (Calibrar):</strong> Trazabilidad completa con Optuna/TPE — 30 trials/algoritmo en v1 y re-calibración simétrica de 40 trials/algoritmo para el régimen v2.</p>
   </div>
-  <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE4 (Comparar):</strong> dos campañas (1,098 + 780 ejecuciones, la segunda con las 4 MH re-calibradas y presupuesto igualado). En la confirmatoria las 4 convergen a 4.6–5.9% de gap (Nemenyi: DE 1.77 con leve ventaja; GA/SA/GA-SA empatados).</p>
+  <div class="card fragment" style="padding:7px 12px; margin-bottom:5px;">
+    <p style="font-size:.62em; margin:0;"><strong>OE4 (Comparar):</strong> 1,878 corridas bloqueadas por instancia. En v2 las 4 MH convergen a 4.6%–5.9% de gap (Nemenyi: DE 1.77; GA, SA y GA-SA empatados).</p>
   </div>
-  <div class="card fragment" style="margin-bottom:6px;">
-    <p style="font-size:.68em;margin:0;"><strong>OE5 (Validar):</strong> Sensibilidad replicada en v1 y multi-instancia en v2 (precios dominan con ±12.7% / ±47%, variabilidad de demanda ≤0.35% / ≤2.5%; 100% factibilidad) y validación externa FENAVI con lags.</p>
+  <div class="card fragment" style="padding:7px 12px; margin-bottom:6px;">
+    <p style="font-size:.62em; margin:0;"><strong>OE5 (Validar):</strong> 675 corridas de sensibilidad (precios dominan \(\pm 47\%\); volatilidad de demanda \(\le 2.5\%\)) y contraste sectorial FENAVI con rezagos (\(|\rho_{\text{lag}}|\approx 0.65\)).</p>
   </div>
-  <div class="callout fragment" style="margin-top:6px;">
-    <p style="font-size:.72em;margin:0;"><strong>Hallazgo principal:</strong> el valor de la optimización depende del régimen económico. Con setup marginal y demanda &gt; capacidad, producir a Q<sup>max</sup> es casi óptimo; en el régimen operativo (setup costoso, holgura, volatilidad), las metaheurísticas mejoran el beneficio ~20% y reducen inventario 28–31% (p&lt;10⁻⁴); re-calibradas, las cuatro convergen a ~5% de gap — calibrar para el régimen importa más que elegir el algoritmo — y alcanzan el 99% del óptimo antes de que CBC certifique.</p>
+  <div class="callout fragment" style="padding:9px 14px;">
+    <p style="font-size:.64em; margin:0; line-height:1.38;"><strong>Tesis central demostrada:</strong> con setup marginal y demanda saturada (v1), producir a \(Q^{\max}\) es casi óptimo; con setup costoso, holgura y volatilidad (v2), optimizar eleva el beneficio <strong>+20.2%–20.8%</strong> y reduce inventario <strong>−28.3%–31.0%</strong> (\(p&lt;10^{-4}\), potencia 1.000), alcanzando 99% de calidad en segundos.</p>
   </div>
-  <div class="takeaway">Idea clave: la pregunta correcta no es «¿qué algoritmo gana?» sino «¿en qué régimen opera la planta y cómo calibrar para él?».</div>
+  <div class="takeaway">Idea clave: la pregunta correcta en planta no es «¿qué metaheurística está de moda?» sino «¿en qué régimen operamos y cómo calibrar para él?».</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto IV · Qué significa</span></div>
 </section>
 
-<!-- S-CONTRIBUCIONES -->
-<section style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<!-- S23: CONTRIBUCIONES Y TRABAJO FUTURO -->
+<section>
   <div class="eyebrow">Acto IV · Qué significa</div>
-  <h2>23. Contribuciones: un benchmark reproducible y una regla de decisión</h2>
-  <aside class="notes">Enumero las contribuciones: modelo MILP original, framework comparativo justo, benchmark de 39 instancias en dos regímenes y una regla de decisión por régimen. Destaco un matiz frente a la literatura: la superioridad del híbrido reportada por Akbari-Aghghaleh resulta dependiente de la calibración. Enlazo el trabajo futuro — datos reales, multi-objetivo, rolling horizon — y doy paso a preguntas. (~75 s)</aside>
+  <h2>23. Contribuciones científicas y hoja de ruta futura</h2>
+  <aside class="notes">Enumero las seis contribuciones concretas a la Investigación de Operaciones aplicada y a la Estadística computacional, incluyendo el matiz crítico frente a Akbari-Aghghaleh (2025): cuando se calibra con equidad, desaparece la supuesta supremacía automática del híbrido y emerge paridad con ligera ventaja de DE. Conecto las líneas futuras y abro el espacio a preguntas del jurado. (~75 s)</aside>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;">Contribuciones</h3>
-      <ol style="font-size:.62em; line-height:1.4;">
-        <li style="margin-bottom:4px;">Modelo MILP original para coproductos avícolas con perecibilidad.</li>
-        <li style="margin-bottom:4px;">Framework comparativo con 4 metaheurísticas y baseline riguroso.</li>
-        <li style="margin-bottom:4px;">Evidencia empírica sobre metaheurísticas híbridas: bajo calibración justa por régimen, las cuatro estrategias alcanzan paridad (leve ventaja de DE) — la superioridad del híbrido reportada por Akbari-Aghghaleh et al. (2025) resulta dependiente de la calibración.</li>
-        <li style="margin-bottom:4px;">Conjunto de 39 instancias calibradas (FENAVI/DANE) en dos regímenes económicos, con perfiles de pollo mezclables en parvada.</li>
-        <li style="margin-bottom:4px;">Caracterización del régimen de valor: cuándo basta una regla trivial y cuándo la optimización aporta ~20% de beneficio (hasta 219M COP por horizonte en instancias grandes).</li>
-        <li>Código abierto Python reproducible con tests y pipeline Pandoc→PDF.</li>
+      <h3>Contribuciones del trabajo</h3>
+      <ol style="font-size:.59em; line-height:1.42; margin:0; padding-left:18px;">
+        <li style="margin-bottom:4px;"><strong>Formulación MILP original:</strong> integra coproducción anatómica, parvada mixta, perecibilidad FIFO y demanda estocástica.</li>
+        <li style="margin-bottom:4px;"><strong>Arquitectura experimental justa:</strong> cromosoma \(2T\) y decodificador común con presupuesto igualado.</li>
+        <li style="margin-bottom:4px;"><strong>Matiz metodológico sobre hibridación:</strong> bajo re-calibración simétrica, las 4 MH convergen en calidad (DE 1.77), matizando a Akbari-Aghghaleh et al. (2025).</li>
+        <li style="margin-bottom:4px;"><strong>Regla económica de decisión:</strong> caracteriza formalmente cuándo optimizar paga (+20% beneficio, hasta +219M COP/horizonte).</li>
+        <li style="margin-bottom:4px;"><strong>Benchmark público (39 instancias):</strong> calibrado con FENAVI/DANE en dos regímenes contrastantes.</li>
+        <li><strong>Software reproducible:</strong> paquete Python con 257 tests automatizados y pipeline documental completo.</li>
       </ol>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Trabajo Futuro</h3>
-      <ul style="font-size:.62em; line-height:1.4;">
-        <li style="margin-bottom:4px;"><strong>Híbrido DE-SA:</strong> Evaluar combinación DE + SA local (Akbari-Aghghaleh 2025).</li>
-        <li style="margin-bottom:4px;"><strong>Multi-objetivo:</strong> NSGA-II/MOEA-D (costo vs nivel de servicio).</li>
-        <li style="margin-bottom:4px;"><strong>Datos reales:</strong> Validación con datos operativos de planta procesadora.</li>
-        <li style="margin-bottom:4px;"><strong>Scheduling integrado:</strong> Lot-sizing + programación detallada (Claassen 2016).</li>
-        <li style="margin-bottom:4px;"><strong>Aprendizaje por refuerzo:</strong> Deep RL para ajuste dinámico de hiperparámetros (Tan et al. 2026; Wang et al. 2026).</li>
-        <li><strong>Rolling horizon:</strong> Planificación semanal + integración ERP/MRP.</li>
+      <h3>Líneas de trabajo futuro</h3>
+      <ul style="font-size:.59em; line-height:1.44; margin:0; padding-left:18px;">
+        <li style="margin-bottom:5px;"><strong>Escala anual y descomposición:</strong> Benders estocástico / Progressive Hedging vs. DE en horizontes de 52 semanas × 500 escenarios.</li>
+        <li style="margin-bottom:5px;"><strong>Piloto con datos ERP de planta:</strong> validación en horizonte rodante (<em>rolling horizon</em>) semanal.</li>
+        <li style="margin-bottom:5px;"><strong>Hibridación DE-SA y RL adaptativo:</strong> combinar el líder DE con búsqueda local o control por aprendizaje por refuerzo (Tan et al., 2026; Wang et al., 2026).</li>
+        <li style="margin-bottom:5px;"><strong>Extensión multi-objetivo explícita:</strong> NSGA-II / MOEA/D para trazar la frontera beneficio–merma–nivel de servicio.</li>
+        <li><strong>Integración táctica–operativa:</strong> acoplar lot-sizing diario con scheduling de líneas de despiece (Claassen, 2016).</li>
       </ul>
     </div>
   </div>
-  <div class="takeaway">Idea clave: 39 instancias calibradas, dos regímenes caracterizados y código abierto dejan un benchmark listo para extenderse.</div>
+  <div class="takeaway">Idea clave: 39 instancias certificadas, dos regímenes caracterizados y código abierto verificado dejan una base sólida para transferencia industrial.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Acto IV · Qué significa</span></div>
 </section>
 
 <!-- S-PREGUNTAS -->
-<section class="title closing" style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; text-align:center;">
-  <p class="eyebrow" style="margin-bottom:12px;">Gracias por su atención</p>
-  <h1 style="font-size:1.7em; margin:0 0 14px;">¿Preguntas?</h1>
-  <div style="width:64px; height:2px; background:var(--primary); margin:0 0 18px;"></div>
-  <p style="margin:0 0 4px;"><strong style="color:var(--ink);">Daniel Andrés Castañeda Rodríguez</strong></p>
-  <p class="small" style="margin:0 0 22px;">Directora: PhD. Eliana Mirledy Ocampo Toro</p>
-  <img src="figuras/logo_utp.png" alt="Logo UTP" style="max-height:60px; display:block;" onerror="this.style.display='none'">
+<section class="title closing">
+  <p class="eyebrow" style="text-align:center; margin:0 0 12px;">Gracias por su atención</p>
+  <h1 style="font-size:1.72em; margin:0 auto 14px; text-align:center;">¿Preguntas?</h1>
+  <div style="width:68px; height:2px; background:var(--accent); margin:0 auto 18px;"></div>
+  <p style="margin:0 0 4px; font-size:.82em; text-align:center;"><strong style="color:var(--ink);">Daniel Andrés Castañeda Rodríguez</strong></p>
+  <p class="small" style="margin:0 0 6px; font-size:.64em; text-align:center;">Directora: PhD. Eliana Mirledy Ocampo Toro</p>
+  <p class="small" style="margin:0 0 20px; font-size:.58em; text-align:center; color:var(--primary); font-weight:600;">Maestría en Investigación de Operaciones y Estadística · Universidad Tecnológica de Pereira</p>
+  <img src="figuras/logo_utp.png" alt="Logo UTP" style="max-height:58px; display:block; margin:0 auto;" onerror="this.style.display='none'">
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Cierre</span></div>
 </section>
 
-<!-- SEPARADOR: MATERIAL DE RESPALDO (mismo patrón que las divisorias de acto) -->
-<section class="divider" data-background-color="#1E3A5F" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+<!-- SEPARADOR: MATERIAL DE RESPALDO -->
+<section class="divider" data-background-color="#1E3A5F">
   <div class="act-roman" style="font-size:2.4em;">&#10022;</div>
+  <div class="act-rule"></div>
   <h2>Material de respaldo</h2>
-  <p>«para preguntas del jurado»</p>
+  <p>«Trazabilidad de calibración, superficies por instancia y diagnóstico operativo para preguntas del jurado».</p>
 </section>
 
 <!-- RESPALDO: TRAZABILIDAD DE HIPERPARÁMETROS -->
 <section>
   <div class="eyebrow">Material de respaldo</div>
-  <h2>Respaldo: Trazabilidad de hiperparámetros — calibración diagnóstica (v1), re-calibrada en la confirmatoria (v2)</h2>
-  <aside class="notes">Lámina de respaldo para preguntas sobre calibración. Aquí muestro que cada hiperparámetro final es trazable a sus 30 trials de Optuna: la calibración es auditable, no una caja negra. Uso los selectores para exhibir la evolución del objetivo y el efecto de cada hiperparámetro sobre Z. (~45 s)</aside>
-  <div class="grid2">
-    <div class="card" style="padding:8px;">
-      <h3 style="margin-top:0;font-size:.72em;">Hiperparámetros Óptimos (Tabla 5 tesis)</h3>
-      <table style="font-size:.52em; width:100%; border-collapse:collapse;">
-        <tr style="border-bottom:1px solid #ccc;"><th style="text-align:left;">Parámetro</th><th>GA</th><th>SA</th><th>DE</th><th>GA-SA</th></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>pop_size</td><td>80</td><td>—</td><td>51</td><td>39</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>crossover_rate</td><td>0.744</td><td>—</td><td>—</td><td>0.859</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>mutation_rate</td><td>0.089</td><td>—</td><td>—</td><td>0.051</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>T₀ / cooling</td><td>—</td><td>203,952 / 0.782</td><td>—</td><td>—</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>F (scale) / CR</td><td>—</td><td>—</td><td>0.317 / 0.511</td><td>—</td></tr>
-        <tr style="border-bottom:1px solid #f0f0f0;"><td>LS freq / top_k</td><td>—</td><td>—</td><td>—</td><td>9 / 10</td></tr>
-        <tr><td>stagnation_limit</td><td>50</td><td>54</td><td>50</td><td>50</td></tr>
+  <h2>Respaldo 1: Trazabilidad de hiperparámetros en Optuna/TPE</h2>
+  <aside class="notes">Lámina de respaldo para preguntas sobre calibración. Aquí muestro que cada hiperparámetro final es trazable a sus trials de Optuna/TPE: la calibración es auditable, no una caja negra. Uso los selectores para exhibir la evolución del objetivo y la sensibilidad individual de cada hiperparámetro. (~45 s)</aside>
+  <div class="grid2-wide-right">
+    <div class="card" style="padding:8px 12px;">
+      <h3>Configuración calibrada v1 (Tabla 5 tesis)</h3>
+      <table style="font-size:.53em;">
+        <tr><th style="text-align:left;">Parámetro</th><th>GA</th><th>SA</th><th>DE</th><th>GA-SA</th></tr>
+        <tr><td><code>pop_size</code></td><td>80</td><td>—</td><td>51</td><td>39</td></tr>
+        <tr><td><code>crossover_rate</code></td><td>0.744</td><td>—</td><td>—</td><td>0.859</td></tr>
+        <tr><td><code>mutation_rate</code></td><td>0.089</td><td>—</td><td>—</td><td>0.051</td></tr>
+        <tr><td><code>T₀ / cooling</code></td><td>—</td><td>204k / 0.78</td><td>—</td><td>—</td></tr>
+        <tr><td><code>F / CR</code></td><td>—</td><td>—</td><td>0.317 / 0.511</td><td>—</td></tr>
+        <tr><td><code>LS freq / top_k</code></td><td>—</td><td>—</td><td>—</td><td>9 / 10</td></tr>
+        <tr><td><code>stagnation</code></td><td>50</td><td>54</td><td>50</td><td>50</td></tr>
       </table>
-      <p style="font-size:.52em; margin-top:5px; color:var(--muted);"><em>30 trials × 5 instancias calibración × timeout 900 s/trial. Tabla completa en anexo de la tesis.</em></p>
+      <p class="small" style="margin:6px 0 0;">v1: 30 trials × 5 instancias (timeout 900 s/trial). En v2 se re-calibraron las 4 MH con 40 trials TPE simétricos bajo 20,000 evaluaciones.</p>
     </div>
     <div class="chartbox">
       <div class="controls">
@@ -943,21 +1124,21 @@
         <label for="optunaParamSelector">Hiperparámetro</label>
         <select id="optunaParamSelector"></select>
       </div>
-      <div class="grid2">
-        <div class="chart-small"><canvas id="optunaEvolutionChart"></canvas></div>
-        <div class="chart-small"><canvas id="optunaParamChart"></canvas></div>
+      <div class="grid2" style="gap:10px;">
+        <div class="chart-small" style="height:215px;"><canvas id="optunaEvolutionChart"></canvas></div>
+        <div class="chart-small" style="height:215px;"><canvas id="optunaParamChart"></canvas></div>
       </div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: cada hiperparámetro final es trazable a sus 30 trials de Optuna — la calibración es auditable, no una caja negra.</div>
+  <div class="takeaway">Idea clave: cada hiperparámetro elegido es auditable trial por trial — cero ajuste manual ad-hoc a favor de un algoritmo.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Material de respaldo</span></div>
 </section>
 
 <!-- RESPALDO: HEATMAP -->
 <section>
   <div class="eyebrow">Material de respaldo</div>
-  <h2>Respaldo: Superficie analítica de desempeño (heatmap, campaña diagnóstica v1)</h2>
-  <aside class="notes">Respaldo para localizar en qué instancias concretas se concentran los gaps y los tiempos altos. Cambio de métrica con el selector según lo que pregunte el jurado — gap, tiempo, nivel de servicio o Z. Sirve para responder con precisión sobre una instancia específica. (~40 s)</aside>
+  <h2>Respaldo 2: Superficie analítica por algoritmo e instancia (v1)</h2>
+  <aside class="notes">Respaldo para localizar en qué instancias concretas se concentran los gaps y los tiempos altos. Cambio de métrica con el selector según lo que pregunte el jurado — gap, tiempo, nivel de servicio o Z. (~40 s)</aside>
   <div class="chartbox">
     <div class="controls">
       <label for="heatmapMetricSelector">Métrica</label>
@@ -968,18 +1149,18 @@
         <option value="mean_z_mcop">Z medio (M COP)</option>
       </select>
     </div>
-    <div class="chart"><canvas id="heatmapChart"></canvas></div>
+    <div class="chart" style="height:280px;"><canvas id="heatmapChart"></canvas></div>
+    <p class="small" style="margin:4px 0 0;">Vista matricial interactiva sobre las combinaciones algoritmo × instancia (promedios de 30 semillas).</p>
   </div>
-  <p class="small">Vista matricial interactiva por combinación algoritmo-instancia (promedios de corridas).</p>
-  <div class="takeaway">Idea clave: la vista matricial localiza en qué instancias concretas se concentran los gaps y los tiempos altos.</div>
+  <div class="takeaway">Idea clave: la vista matricial permite auditar exactamente qué instancias concentran la dificultad computacional.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Material de respaldo</span></div>
 </section>
 
 <!-- RESPALDO: INVENTARIO BAJA ROTACIÓN -->
 <section>
   <div class="eyebrow">Material de respaldo</div>
-  <h2>Respaldo: Dinámica del inventario de baja rotación (campaña diagnóstica v1)</h2>
-  <aside class="notes">Respaldo sobre el inventario de baja rotación, que concentra el riesgo de perecibilidad. La distribución por cuantiles — caja intercuartil, mediana y bigotes P10-P90 — distingue el comportamiento de cada algoritmo. Lo uso si preguntan por el endpoint de inventario de H3. (~40 s)</aside>
+  <h2>Respaldo 3: Distribución del inventario de baja rotación (v1)</h2>
+  <aside class="notes">Respaldo sobre el inventario de baja rotación, que concentra el riesgo de perecibilidad. La distribución por cuantiles — rango intercuartílico, mediana y bigotes P10-P90 — distingue el comportamiento operativo de cada algoritmo. (~40 s)</aside>
   <div class="chartbox">
     <div class="controls">
       <label for="lowRotSizeSelector">Tamaño de instancia</label>
@@ -990,38 +1171,38 @@
         <option value="large">Large</option>
       </select>
     </div>
-    <div class="chart"><canvas id="lowRotationChart"></canvas></div>
+    <div class="chart" style="height:280px;"><canvas id="lowRotationChart"></canvas></div>
+    <p class="small" style="margin:4px 0 0;">Rango intercuartílico (Q25–Q75), mediana (Q50) y cuantiles P10–P90 por algoritmo.</p>
   </div>
-  <p class="small">Caja intercuartil (Q25-Q75), mediana y bigotes P10-P90 por algoritmo.</p>
-  <div class="takeaway">Idea clave: el inventario de baja rotación concentra el riesgo de perecibilidad; su distribución distingue a los algoritmos.</div>
+  <div class="takeaway">Idea clave: los cortes de baja rotación concentran el riesgo de vencimiento FIFO y explican el ahorro de −30% de inventario en v2.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Material de respaldo</span></div>
 </section>
 
 <!-- RESPALDO: ROBUSTEZ OPERATIVA -->
 <section>
   <div class="eyebrow">Material de respaldo</div>
-  <h2>Respaldo: Robustez operativa de la arquitectura (campaña diagnóstica v1)</h2>
-  <aside class="notes">Respaldo de robustez operativa: reparación de factibilidad en las cuatro metaheurísticas, registro de convergencia y control de estancamiento, con 100% de factibilidad empírica. El radar resume los indicadores por algoritmo en una sola vista. Cierro remitiendo a las alertas de validez cargadas directamente desde los datos. (~40 s)</aside>
+  <h2>Respaldo 4: Verificación de arquitectura y validez experimental</h2>
+  <aside class="notes">Respaldo de ingeniería y validez científica: reparación exacta en las cuatro metaheurísticas, control de estancamiento, 257 pruebas unitarias y 100% de factibilidad empírica. (~40 s)</aside>
   <div class="grid2">
     <div class="card">
-      <h3 style="margin-top:0;">Checklist técnico</h3>
-      <ul>
-        <li>Reparación de factibilidad (y,q) en GA, SA, DE y GA-SA.</li>
-        <li>Registro de convergencia en todos los algoritmos.</li>
-        <li>Control por estancamiento en GA, DE y GA-SA.</li>
-        <li>Factibilidad empírica: 100% en comparación y sensibilidad.</li>
+      <h3>Garantías de implementación</h3>
+      <ul style="font-size:.62em; line-height:1.45; margin:0 0 10px 0; padding-left:18px;">
+        <li>Reparación exacta \((y,q)\) compartida por GA, SA, DE y GA-SA.</li>
+        <li>Trazas completas de convergencia y diversidad por iteración.</li>
+        <li>Suite verificada con <strong>257 tests automatizados</strong> (pytest).</li>
+        <li>Factibilidad física del <strong>100%</strong> en las 2,553 corridas totales.</li>
       </ul>
-      <h3 style="margin-top:8px;">Alertas de validez</h3>
-      <ul id="scientificWarnings" style="font-size:.66em;">
+      <h3>Registro de auditoría científica</h3>
+      <ul id="scientificWarnings" style="font-size:.58em; line-height:1.4; margin:0; padding-left:18px;">
         <li>Sin alertas críticas cargadas.</li>
       </ul>
     </div>
     <div class="chartbox">
-      <h3 style="margin-top:0;">Indicadores operativos</h3>
-      <div class="chart-small"><canvas id="robustnessChart"></canvas></div>
+      <h3>Perfil radar multi-criterio (v1)</h3>
+      <div class="chart-small" style="height:245px;"><canvas id="robustnessChart"></canvas></div>
     </div>
   </div>
-  <div class="takeaway">Idea clave: factibilidad, estabilidad y eficiencia se auditan por algoritmo en una sola vista — 100% de factibilidad empírica.</div>
+  <div class="takeaway">Idea clave: factibilidad, estabilidad, pruebas automatizadas y trazabilidad auditan extremo a extremo la validez del software.</div>
   <div class="footer"><span>Optimización de coproductos avícolas — UTP · 2026</span><span>Material de respaldo</span></div>
 </section>
 
@@ -1030,8 +1211,9 @@
 <script src="libs/reveal.min.js"></script>
 <script src="libs/plugin/notes/notes.js"></script>
 <script>
+const isPrintPdf = window.location.search.includes('print-pdf');
 Reveal.initialize({ hash:true, slideNumber:'c', transition:'fade', transitionSpeed:'fast', width:1280, height:720, margin:0.03, center:false, progress:true, history:true,
-  pdfSeparateFragments:false,
+  pdfSeparateFragments:false, pdfMaxPagesPerSlide:1,
   plugins: (typeof RevealNotes !== 'undefined') ? [RevealNotes] : [] });
 
 // Paleta Okabe-Ito (segura para daltonismo); fuente única de color para todos los charts
@@ -1040,10 +1222,11 @@ const algoColor = (a) => palette[a] || '#666666';
 const labels = { ga_sa:'GA-SA', de:'DE', ga:'GA', sa:'SA', baseline:'Baseline', cbc_exact:'CBC exacto' };
 const store = window.PRESENTATION_DATA || {};
 
-// Tema global de Chart.js (tinta institucional): solo estética compartida, sin tocar datasets
-Chart.defaults.color = '#5C6670';
+// Tema global de Chart.js (tinta institucional): desactiva animación en ?print-pdf para exportación nítida
+Chart.defaults.color = '#525D68';
 Chart.defaults.borderColor = '#E5E7E3';
 Chart.defaults.font.family = "'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif";
+if (isPrintPdf) { Chart.defaults.animation = false; } else if (Chart.defaults.animation) { Chart.defaults.animation.duration = 320; }
 
 let cBaseline, cDyn, cRank, cSize, cSens, cRob, cOptunaEvo, cOptunaParam, cHeatmap, cLowRot, cPareto;
 const summary = () => Array.isArray(store.algorithm_summary) ? store.algorithm_summary : [];
@@ -1062,7 +1245,7 @@ function colorScale(value, min, max) {
 
 // Datos de la CAMPAÑA CONFIRMATORIA (v2) para la lámina de contexto: el plan
 // trivial (baseline) queda visiblemente por debajo del óptimo y de GA-SA, en
-// coherencia con el tile "20% beneficio". (presentation_data.js es v1.)
+// coherencia con el tile "+20% beneficio". (presentation_data.js es v1.)
 const V2_ZMEAN = {
   small:  {baseline:473, ga_sa:500, cbc_exact:525},
   medium: {baseline:547, ga_sa:673, cbc_exact:710},
@@ -1075,14 +1258,14 @@ function renderBaseline() {
   const labelsV2 = {baseline:'Plan trivial', ga_sa:'Optimizado (GA-SA)', cbc_exact:'Óptimo (CBC)'};
   cBaseline = new Chart(el, { type:'bar', data:{ labels:sizes.map(s=>name[s]), datasets:['baseline','ga_sa','cbc_exact'].map(a=>({
     label:labelsV2[a], backgroundColor:palette[a], borderRadius:6, data:sizes.map(s=>V2_ZMEAN[s][a])
-  }))}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales:{y:{title:{display:true,text:'Beneficio medio (M COP)',font:{size:10}}}}} });
+  }))}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},scales:{y:{title:{display:true,text:'Beneficio medio (M COP)',font:{size:10}}}}} });
 }
 
 function dynData(algo,view){
   if(view==='diversity'){ const d=store.diversity_profiles&&store.diversity_profiles[algo]; if(!d)return null;
     return {x:d.iteration,y:d.diversity_mean,tX:'Iteración',tY:'Diversidad media',color:algoColor(algo),label:`${labels[algo]} - diversidad`}; }
   const c=store.convergence_profiles&&store.convergence_profiles[algo]; if(!c)return null;
-  return {x:c.n_evaluations,y:c.mean_norm_z,tX:'Evaluaciones',tY:'Z normalizado',color:algoColor(algo),label:`${labels[algo]} - convergencia`};
+  return {x:c.n_evaluations,y:c.mean_norm_z,tX:'Evaluaciones de función objetivo',tY:'Z normalizado',color:algoColor(algo),label:`${labels[algo]}`};
 }
 
 function renderDyn(){
@@ -1095,7 +1278,7 @@ function renderDyn(){
     const refData=dynData('ga_sa',view);
     if(!refData||!datasets.length) return;
     if(cDyn){cDyn.data.labels=refData.x;cDyn.data.datasets=datasets;cDyn.options.scales.x.title.text=refData.tX;cDyn.options.scales.y.title.text=refData.tY;cDyn.update();return;}
-    cDyn=new Chart(el,{type:'line',data:{labels:refData.x,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10}}}},scales:{x:{title:{display:true,text:refData.tX,font:{size:10}},ticks:{maxTicksLimit:10,callback:(v)=>isFiniteNumber(v)?Math.round(v):v}},y:{title:{display:true,text:refData.tY,font:{size:10}},ticks:tickFmt(2)}}}});
+    cDyn=new Chart(el,{type:'line',data:{labels:refData.x,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:14}}},scales:{x:{title:{display:true,text:refData.tX,font:{size:10}},ticks:{maxTicksLimit:9,callback:function(val){const lbl=this.getLabelForValue(val);const n=Number(lbl);return Number.isFinite(n)?Math.round(n).toLocaleString('es-CO'):lbl;}}},y:{title:{display:true,text:refData.tY,font:{size:10}},ticks:tickFmt(2)}}}});
   };
   if(!vSel.dataset.bound){vSel.addEventListener('change',paint);vSel.dataset.bound='1';}
   paint();

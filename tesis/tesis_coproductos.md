@@ -865,7 +865,7 @@ El GA-SA es un **algoritmo memético** que combina la exploración global del GA
 
 ### 6.11. Calibración de Hiperparámetros (Optuna/TPE)
 
-Los hiperparámetros de cada metaheurística se calibraron mediante **Optuna** con el sampler **Tree-structured Parzen Estimator (TPE)**, evaluando sobre **5 instancias de calibración** (`small_seed100`, `small_seed101`, `small_seed102`, `medium_seed200`, `medium_seed201`). Se ejecutaron **30 trials por algoritmo** (timeout de 900 s por trial), con objetivo de maximizar $Z$ promedio.
+Los hiperparámetros de cada metaheurística se calibraron mediante **Optuna** [@Akiba2019] con el sampler **Tree-structured Parzen Estimator (TPE)**, evaluando sobre **5 instancias de calibración** (`small_seed100`, `small_seed101`, `small_seed102`, `medium_seed200`, `medium_seed201`). Se ejecutaron **30 trials por algoritmo** (timeout de 900 s por trial), con objetivo de maximizar $Z$ promedio.
 
 | Parámetro | GA | SA | DE | GA-SA |
 |-----------|:--:|:--:|:--:|:-----:|
@@ -1011,7 +1011,7 @@ La potencia alcanzada es 1.000 para H1 y H3 (bastarían 6 y 3 instancias, respec
 
 ![Curvas anytime de la campaña v2: calidad best-so-far (relativa al mejor $Z$ conocido de cada instancia) frente al tiempo de pared, promediada sobre corridas. DE converge más rápido y alcanza la mayor calidad media en Medium y Large; las cuatro estrategias convergen a niveles finales muy próximos y SA arranca más tarde por sus reinicios encadenados.](figuras/anytime_curves_v2.png){width=98% #fig:fig_anytime_v2 short-caption="Curvas anytime de la campaña v2"}
 
-La inferencia no paramétrica confirma la lectura: Friedman bloqueado por instancia rechaza la igualdad global ($p \leq 0.03$ por estrato) y el diagrama de diferencia crítica de Nemenyi ([@fig:fig_nemenyi]) sitúa a DE con el mejor rango promedio (1.77), con GA, SA y GA-SA estadísticamente empatados entre sí (2.73–2.77; $CD = 0.856$); SA es el mejor en el estrato Small y DE en Medium y Large.
+La inferencia no paramétrica siguiendo el protocolo de Demšar [@Demsar2006] confirma la lectura: Friedman bloqueado por instancia rechaza la igualdad global ($p \leq 0.03$ por estrato) y el diagrama de diferencia crítica de Nemenyi ([@fig:fig_nemenyi]) sitúa a DE con el mejor rango promedio (1.77), con GA, SA y GA-SA estadísticamente empatados entre sí (2.73–2.77; $CD = 0.856$); SA es el mejor en el estrato Small y DE en Medium y Large.
 
 ![Diagrama de diferencia crítica (Nemenyi, $\alpha=0.05$) sobre las 30 instancias v2. DE obtiene el mejor rango promedio (1.77); GA, SA y GA-SA quedan estadísticamente empatados. Las barras grises conectan grupos sin diferencia significativa.](figuras/nemenyi_cd.png){width=85% #fig:fig_nemenyi short-caption="Diagrama de diferencia crítica de Nemenyi (campaña v2)"}
 
@@ -1025,7 +1025,7 @@ En síntesis, la campaña v2 responde la pregunta que la v1 dejó abierta: **el 
 
 ### 7.6. Perfiles de Desempeño (Dolan-Moré)
 
-El perfil de desempeño en tiempo de Dolan-Moré ([@fig:fig_14]) evalúa la fracción acumulada de casos resueltos dentro de un factor $\tau$ respecto al método más rápido de cada instancia-semilla. En la campaña diagnóstica v1, SA domina en rapidez pura ($\rho(\tau)=1$ desde $\tau=1$ por operar sobre una trayectoria corta sin reinicios), mientras que GA, GA-SA y DE requieren múltiplos mayores de tiempo ($\tau \in [4, 20]$) a cambio de alcanzar los mayores niveles de beneficio esperado reportados en §7.3.
+El perfil de desempeño en tiempo de Dolan y Moré [-@DolanMore2002] ([@fig:fig_14]) evalúa la fracción acumulada de casos resueltos dentro de un factor $\tau$ respecto al método más rápido de cada instancia-semilla. En la campaña diagnóstica v1, SA domina en rapidez pura ($\rho(\tau)=1$ desde $\tau=1$ por operar sobre una trayectoria corta sin reinicios), mientras que GA, GA-SA y DE requieren múltiplos mayores de tiempo ($\tau \in [4, 20]$) a cambio de alcanzar los mayores niveles de beneficio esperado reportados en §7.3.
 
 ![Perfil de desempeño en tiempo de Dolan-Moré. La curva superior corresponde a mayor eficiencia temporal por corrida; la lectura conjunta con §7.3 evidencia el compromiso entre rapidez de trayectoria única (SA) y calidad de solución poblacional (DE y GA-SA).](figuras/performance_profile.png){width=82% #fig:fig_14 short-caption="Perfil de desempeño de Dolan-Moré"}
 

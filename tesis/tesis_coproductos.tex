@@ -2303,8 +2303,8 @@ población.}\label{fig:fig_9}
 (Optuna/TPE)}\label{calibraciuxf3n-de-hiperparuxe1metros-optunatpe}
 
 Los hiperparámetros de cada metaheurística se calibraron mediante
-\textbf{Optuna} con el sampler \textbf{Tree-structured Parzen Estimator
-(TPE)}, evaluando sobre \textbf{5 instancias de calibración}
+\textbf{Optuna} {[}40{]} con el sampler \textbf{Tree-structured Parzen
+Estimator (TPE)}, evaluando sobre \textbf{5 instancias de calibración}
 (\texttt{small\_seed100}, \texttt{small\_seed101},
 \texttt{small\_seed102}, \texttt{medium\_seed200},
 \texttt{medium\_seed201}). Se ejecutaron \textbf{30 trials por
@@ -2792,12 +2792,13 @@ arranca más tarde por sus reinicios
 encadenados.}\label{fig:fig_anytime_v2}
 \end{figure}
 
-La inferencia no paramétrica confirma la lectura: Friedman bloqueado por
-instancia rechaza la igualdad global (\(p \leq 0.03\) por estrato) y el
-diagrama de diferencia crítica de Nemenyi (Figura~\ref{fig:fig_nemenyi})
-sitúa a DE con el mejor rango promedio (1.77), con GA, SA y GA-SA
-estadísticamente empatados entre sí (2.73--2.77; \(CD = 0.856\)); SA es
-el mejor en el estrato Small y DE en Medium y Large.
+La inferencia no paramétrica siguiendo el protocolo de Demšar {[}41{]}
+confirma la lectura: Friedman bloqueado por instancia rechaza la
+igualdad global (\(p \leq 0.03\) por estrato) y el diagrama de
+diferencia crítica de Nemenyi (Figura~\ref{fig:fig_nemenyi}) sitúa a DE
+con el mejor rango promedio (1.77), con GA, SA y GA-SA estadísticamente
+empatados entre sí (2.73--2.77; \(CD = 0.856\)); SA es el mejor en el
+estrato Small y DE en Medium y Large.
 
 \begin{figure}
 \centering
@@ -2831,14 +2832,14 @@ definitivo provienen de la campaña confirmatoria (§7.5).
 \subsubsection{7.6. Perfiles de Desempeño
 (Dolan-Moré)}\label{perfiles-de-desempeuxf1o-dolan-moruxe9}
 
-El perfil de desempeño en tiempo de Dolan-Moré (Figura~\ref{fig:fig_14})
-evalúa la fracción acumulada de casos resueltos dentro de un factor
-\(\tau\) respecto al método más rápido de cada instancia-semilla. En la
-campaña diagnóstica v1, SA domina en rapidez pura (\(\rho(\tau)=1\)
-desde \(\tau=1\) por operar sobre una trayectoria corta sin reinicios),
-mientras que GA, GA-SA y DE requieren múltiplos mayores de tiempo
-(\(\tau \in [4, 20]\)) a cambio de alcanzar los mayores niveles de
-beneficio esperado reportados en §7.3.
+El perfil de desempeño en tiempo de Dolan y Moré {[}42{]}
+(Figura~\ref{fig:fig_14}) evalúa la fracción acumulada de casos
+resueltos dentro de un factor \(\tau\) respecto al método más rápido de
+cada instancia-semilla. En la campaña diagnóstica v1, SA domina en
+rapidez pura (\(\rho(\tau)=1\) desde \(\tau=1\) por operar sobre una
+trayectoria corta sin reinicios), mientras que GA, GA-SA y DE requieren
+múltiplos mayores de tiempo (\(\tau \in [4, 20]\)) a cambio de alcanzar
+los mayores niveles de beneficio esperado reportados en §7.3.
 
 \begin{figure}
 \centering
@@ -3365,7 +3366,7 @@ Estudio}\label{limitaciones-del-estudio}
   \textbf{Aprendizaje por refuerzo:} Explorar la integración de técnicas
   de Deep RL para ajustar dinámicamente los hiperparámetros de las
   metaheurísticas, siguiendo las tendencias identificadas por Tan et al.
-  {[}40{]} y Wang et al. {[}41{]}.
+  {[}43{]} y Wang et al. {[}44{]}.
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -3678,8 +3679,30 @@ giveaway and underweight in poultry proportioning process,''} \emph{Food
 Control}, vol. 144, p. 109368, 2023, doi:
 \href{https://doi.org/10.1016/j.foodcont.2022.109368}{10.1016/j.foodcont.2022.109368}.}
 
-\bibitem[\citeproctext]{ref-Tan2026}
+\bibitem[\citeproctext]{ref-Akiba2019}
 \CSLLeftMargin{{[}40{]} }%
+\CSLRightInline{T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama,
+{``Optuna: A next-generation hyperparameter optimization framework,''}
+in \emph{Proceedings of the 25th ACM SIGKDD international conference on
+knowledge discovery \& data mining}, 2019, pp. 2623--2631. doi:
+\href{https://doi.org/10.1145/3292500.3330701}{10.1145/3292500.3330701}.}
+
+\bibitem[\citeproctext]{ref-Demsar2006}
+\CSLLeftMargin{{[}41{]} }%
+\CSLRightInline{J. Demšar, {``Statistical comparisons of classifiers
+over multiple data sets,''} \emph{Journal of Machine Learning Research},
+vol. 7, pp. 1--30, 2006, Available:
+\url{https://www.jmlr.org/papers/v7/demsar06a.html}}
+
+\bibitem[\citeproctext]{ref-DolanMore2002}
+\CSLLeftMargin{{[}42{]} }%
+\CSLRightInline{E. D. Dolan and J. J. Moré, {``Benchmarking optimization
+software with performance profiles,''} \emph{Mathematical Programming},
+vol. 91, no. 2, pp. 201--213, 2002, doi:
+\href{https://doi.org/10.1007/s101070100263}{10.1007/s101070100263}.}
+
+\bibitem[\citeproctext]{ref-Tan2026}
+\CSLLeftMargin{{[}43{]} }%
 \CSLRightInline{Z. Tan, S. Guo, J. Guo, B. Du, and K. Wang, {``A
 discrete keplerian optimization algorithm with q-learning for
 human-robot collaborative partial disassembly line balancing problem,''}
@@ -3687,7 +3710,7 @@ human-robot collaborative partial disassembly line balancing problem,''}
 \href{https://doi.org/10.1016/j.asoc.2025.114406}{10.1016/j.asoc.2025.114406}.}
 
 \bibitem[\citeproctext]{ref-Wang2026}
-\CSLLeftMargin{{[}41{]} }%
+\CSLLeftMargin{{[}44{]} }%
 \CSLRightInline{J. Wang, M. Li, F. Meng, H. Zhao, and X. Sun,
 {``Multi-objective reinforcement learning for dynamic balancing of
 two-sided human--robot collaborative disassembly lines,''}

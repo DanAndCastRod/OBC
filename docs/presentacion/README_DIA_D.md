@@ -38,27 +38,28 @@ Guía de arranque y operación para defender **`sustentacion_coproductos.html`**
 | **Alt + clic** | Zoom sobre un punto (detalle de una gráfica) |
 | **Inicio / Fin** | Ir a la primera / última lámina |
 
-> Las láminas con contenido dosificado por **fragmentos** (4 Hipótesis,
-> 16 Campaña v2, 22 Conclusiones) requieren pulsar **→** varias veces antes de
-> pasar a la siguiente. No te adelantes con clic.
+> Las láminas con contenido dosificado por **fragmentos** (`4` Hipótesis,
+> `19` Campaña confirmatoria v2, `22` Conclusiones) requieren pulsar **→** varias
+> veces antes de pasar a la siguiente. No te adelantes con clic.
 
 ---
 
 ## 3. Contador de láminas
 
-El contador muestra **solo el número actual** (`slideNumber:'c'`), no `26/35`.
-Es deliberado: **9 de las 35 láminas son material de respaldo** (después de
-"¿Preguntas?") y no forman parte de la exposición. Así el jurado no percibe que
-"faltan" láminas al llegar al cierre.
+El contador muestra **solo el número actual** (`slideNumber:'c'`), no `30/35`.
+Es deliberado: **5 de las 35 láminas conforman el bloque de respaldo** (después de
+"¿Preguntas?") y no forman parte de la exposición principal. Así el jurado no
+percibe que "faltan" láminas al llegar al cierre.
 
-Estructura: 26 láminas de exposición (portada → contribuciones → ¿Preguntas?) +
-1 divisoria "Material de respaldo" + 8 láminas de respaldo para el turno de preguntas.
+Estructura exacta (35 láminas = 35 páginas en el PDF):
+- **Exposición principal (30 láminas):** Portada (1) + Agenda (1) + 4 divisorias de acto (4) + 23 láminas numeradas `1..23` (23) + `¿Preguntas?` (1).
+- **Respaldo para preguntas (5 láminas):** Divisoria "Material de respaldo" (1) + 4 láminas interactivas de respaldo (`Optuna`, `Heatmap`, `Inventario de baja rotación`, `Verificación de arquitectura`).
 
 ---
 
 ## 4. PDF de respaldo (plan B ya incluido)
 
-El repositorio ya incluye **`sustentacion_coproductos_backup.pdf`** (43 páginas, fragmentos colapsados con `pdfSeparateFragments: false`) listo para abrir si falla el navegador. Si necesitas regenerarlo tras algún ajuste:
+El repositorio ya incluye **`sustentacion_coproductos_backup.pdf`** (**35 páginas exactas 16:9**, sin páginas en blanco, fragmentos colapsados con `pdfSeparateFragments: false`) listo para abrir si falla el navegador. Si necesitas regenerarlo manualmente tras algún ajuste:
 
 1. En Chrome, abrir el archivo con el parámetro de impresión:
    **`sustentacion_coproductos.html?print-pdf`**
@@ -76,31 +77,29 @@ El repositorio ya incluye **`sustentacion_coproductos_backup.pdf`** (43 páginas
 
 ---
 
-## 5. Presupuesto de tiempo (exposición ≈ 39–40 min + preguntas)
+## 5. Presupuesto de tiempo (exposición ≈ 38–40 min + preguntas)
 
-Ajustado a las láminas reales. Cada acto abre con su divisoria azul.
+Ajustado al arco narrativo causal en cuatro actos. Cada acto abre con su divisoria azul.
 
 | Bloque | Láminas | Tiempo |
 |--------|---------|--------|
-| **Apertura** | Portada + Agenda | **2.5 min** |
-| **Acto I — El problema** | Divisoria I + láminas 1–7 (contexto, problema, justificación, hipótesis, objetivos, marco teórico, estado del arte) | **11 min** |
-| **Acto II — Modelo y algoritmos** | Divisoria II + láminas 8–11 (MILP, 4 estrategias, codificación, vecindades) | **7 min** |
-| **Acto III — La evidencia** | Divisoria III + láminas 12–20 (diseño, análisis v1, resultados, inferencia, **campaña v2**, escalabilidad, convergencia, Pareto, sensibilidad) | **12 min** |
-| **Acto IV — Qué significa** | Divisoria IV + láminas 21–23 (limitaciones, conclusiones, contribuciones) + ¿Preguntas? | **7 min** |
-| **Preguntas del jurado** | Material de respaldo (8 láminas) | *sin límite* |
+| **Apertura** | Portada + Agenda | **2.0 min** |
+| **Acto I — El problema** | Divisoria I + láminas `1–7` (contexto FENAVI, desbalance anatómico, justificación/ODS, hipótesis H1–H3, objetivos, marco teórico, brecha Scopus) | **10.5 min** |
+| **Acto II — Modelo y algoritmos** | Divisoria II + láminas `8–11` (MILP 2 etapas, 4 estrategias, cromosoma `2T` + decodificador FIFO, vecindades mixtas) | **7.0 min** |
+| **Acto III — La evidencia** | Divisoria III + láminas `12–20` (diseño experimental → bloqueo y diagnóstico v1 `13–14` → anatomía, Dolan-Moré y Pareto v1 `15–17` → **giro de regímenes `18` y clímax confirmatorio v2 `19`** → sensibilidad v1+v2 `20`) | **12.5 min** |
+| **Acto IV — Qué significa** | Divisoria IV + láminas `21–23` (limitaciones, conclusiones, contribuciones y trabajo futuro) + `¿Preguntas?` | **7.0 min** |
+| **Preguntas del jurado** | Material de respaldo (`Respaldo 1` a `Respaldo 4`) | *sin límite* |
 
-**Momentos clave donde bajar el ritmo:** lámina 14 (el empate del baseline *es*
-un hallazgo) y lámina 16 (campaña v2: +20% beneficio, −30% inventario). Son el
-giro argumental de la tesis.
+**Tres momentos dramáticos donde bajar el ritmo y mirar al jurado:**
+1. **Lámina `14` (Diagnóstico v1):** el empate con el baseline trivial *no es un fracaso*, sino el diagnóstico físico del régimen saturado (cuando demanda > capacidad y el setup cuesta 0.5M, producir a $Q^{\max}$ ya es casi óptimo).
+2. **Lámina `18` (El giro v1 → v2):** mostrar con `regimes_comparison.png` cómo cambia el problema cuando abrir la línea cuesta 50M COP/día y existe holgura operativa.
+3. **Lámina `19` (Clímax confirmatorio v2):** `+20.2%–20.8%` de beneficio y `−28.3%–31.0%` de inventario con **potencia 1.000**, paridad bajo calibración simétrica (`DE 1.77` en Nemenyi) y respuesta *anytime* al 99% en `17.4 s` frente a `159.4 s` de CBC en *Large*.
 
 ---
 
 ## 6. Qué NO hacer
 
 - **No** abrir `sustentacion_dlbp_LEGACY.html` (versión vieja).
-- **No** editar `presentation_data.js` ni las figuras PNG/GIF (otro proceso las
-  regenera).
-- **No** depender de internet: todo es local. Si una gráfica no carga, recarga
-  con **Ctrl + Shift + R**.
-- **No** proyectar la vista de orador: esa ventana (con las notas) va solo en tu
-  portátil.
+- **No** editar manualmente `presentation_data.js` el día de la defensa.
+- **No** depender de internet: todo es local (`libs/`, fuentes, MathJax y figuras). Si una gráfica no carga, recarga con **Ctrl + Shift + R**.
+- **No** proyectar la vista de orador (`S`): esa ventana (con las notas y el reloj) va únicamente en la pantalla de tu portátil.
